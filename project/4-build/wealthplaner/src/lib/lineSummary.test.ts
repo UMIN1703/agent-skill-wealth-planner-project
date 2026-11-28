@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPortfolioSummaryText, isSummaryRequest } from './lineSummary.ts';
+import { buildPortfolioSummaryText, buildPortfolioInsights, isSummaryRequest } from './lineSummary.ts';
 import type { HeldAsset } from './portfolio.ts';
 
 test('TC-5.1-summary: สรุปพอร์ตมีมูลค่า/กำไร/สัดส่วน', () => {
@@ -23,4 +23,16 @@ test('TC-5.1-intent: จับคำขอสรุปพอร์ต', () => {
   assert.ok(isSummaryRequest('สรุปพอร์ต'));
   assert.ok(isSummaryRequest('ขอดูพอร์ตหน่อย'));
   assert.ok(!isSummaryRequest('สวัสดี'));
+});
+
+test('TC-5.3-insights: ส่วนต่างจากเป้า + รายการไม่มีราคาตลาด', () => {
+  const assets: HeldAsset[] = [
+    { name: 'btc', type: 'คริปโต', brokerChannel: 'x', quantity: 3, costPrice: 600000, marketPrice: null, fxToThb: 1 },
+  ];
+  const ins = buildPortfolioInsights(assets, { 'คริปโต': 2 }); // ถือ 100% เป้า 2%
+  assert.ok(ins.some((l) => l.includes('คริปโต') && l.includes('เกินเป้า')));
+  assert.ok(ins.some((l) => l.includes('ราคาตลาด'))); // btc ไม่มี market price
+  // ตรงเป้า + มีราคา → ไม่มีข้อสังเกต
+  const ok: HeldAsset[] = [{ name: 'c', type: 'คริปโต', brokerChannel: 'x', quantity: 1, costPrice: 100, marketPrice: 100, fxToThb: 1 }];
+  assert.equal(buildPortfolioInsights(ok, { 'คริปโต': 100 }).length, 0);
 });

@@ -8,8 +8,9 @@ import { getVar } from '@/lib/cfEnv.ts';
 import { stageSlip, stagingConfigured } from '@/lib/slipStore.ts';
 import { downloadLineContent, replyLineText, replyLineButtons } from '@/lib/lineApi.ts';
 import { signClaim } from '@/lib/claim.ts';
-import { listHoldings } from '@/lib/supabase.ts';
-import { buildPortfolioSummaryText, isSummaryRequest } from '@/lib/lineSummary.ts';
+import { listHoldings, getPrefs } from '@/lib/supabase.ts';
+import { targetsForRisk } from '@/lib/portfolio.ts';
+import { buildPortfolioSummaryText, buildPortfolioInsights, isSummaryRequest } from '@/lib/lineSummary.ts';
 import { getOaLink } from '@/lib/oaLink.ts';
 
 export const runtime = 'edge';
@@ -84,9 +85,16 @@ export async function POST(req: Request): Promise<Response> {
         if (isSummaryRequest(text) && userId) {
           // messaging userId ≠ login userId → resolve ผ่าน oaLink (เชื่อมครั้งเดียว · Batch 5.1b)
           const linked = await getOaLink(userId);
-          const assets = await listHoldings(linked ?? `line:${userId}`);
+          const key = linked ?? `line:${userId}`;
+          const assets = await listHoldings(key);
           if (assets && assets.length > 0) {
-            await replyLineText(token, event.replyToken, buildPortfolioSummaryText(assets));
+            // สรุป + ข้อสังเกต rule-based (เทียบเป้าที่บันทึก/ตามความเสี่ยง · Batch 5.3)
+            const prefs = await getPrefs(key);
+            const targets = prefs?.targets ?? Object.fromEntries(targetsForRisk(prefs?.risk?.level).map((t) => [t.category, t.percent]));
+            const insights = buildPortfolioInsights(assets, targets);
+            let msg = buildPortfolioSummaryText(assets);
+            if (insights.length) msg += '\n\n💡 ข้อสังเกต\n' + insights.join('\n') + '\n\n* จากข้อมูลของคุณ ไม่ใช่คำแนะนำการลงทุน';
+            await replyLineText(token, event.replyToken, msg);
           } else if (!linked) {
             // ยังไม่เชื่อมบัญชี → ส่งลิงก์เชื่อม (เซ็น messaging userId กันผูกมั่ว)
             const t = await signClaim({ u: userId, id: 'oalink' });
