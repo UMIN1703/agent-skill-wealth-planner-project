@@ -10,6 +10,7 @@ import { downloadLineContent, replyLineText, replyLineButtons } from '@/lib/line
 import { signClaim } from '@/lib/claim.ts';
 import { listHoldings } from '@/lib/supabase.ts';
 import { buildPortfolioSummaryText, isSummaryRequest } from '@/lib/lineSummary.ts';
+import { getOaLink } from '@/lib/oaLink.ts';
 
 export const runtime = 'edge';
 
@@ -77,19 +78,28 @@ export async function POST(req: Request): Promise<Response> {
           }
         }
       } else if (event.type === 'message' && event.message?.type === 'text' && token && event.replyToken) {
-        // ข้อความ: "สรุปพอร์ต" → ดึงพอร์ตจริงของผู้ใช้ (key line:<id>) แล้ว reply สรุป (Batch 5.1)
+        // ข้อความ: "สรุปพอร์ต" → ดึงพอร์ตจริงของผู้ใช้ แล้ว reply สรุป (Batch 5.1)
         const text = event.message.text ?? '';
         const userId = event.source?.userId;
         if (isSummaryRequest(text) && userId) {
-          const assets = await listHoldings(`line:${userId}`);
-          if (!assets || assets.length === 0) {
+          // messaging userId ≠ login userId → resolve ผ่าน oaLink (เชื่อมครั้งเดียว · Batch 5.1b)
+          const linked = await getOaLink(userId);
+          const assets = await listHoldings(linked ?? `line:${userId}`);
+          if (assets && assets.length > 0) {
+            await replyLineText(token, event.replyToken, buildPortfolioSummaryText(assets));
+          } else if (!linked) {
+            // ยังไม่เชื่อมบัญชี → ส่งลิงก์เชื่อม (เซ็น messaging userId กันผูกมั่ว)
+            const t = await signClaim({ u: userId, id: 'oalink' });
             await replyLineButtons(token, event.replyToken,
-              'ยังไม่พบรายการในพอร์ตของคุณ 📭\nเพิ่มสินทรัพย์ในแอปก่อน แล้วพิมพ์ "สรุปพอร์ต" อีกครั้ง', [
+              'เชื่อมบัญชีก่อนเพื่อให้ดูพอร์ตของคุณใน LINE ได้ (ทำครั้งเดียว) 🔗', [
+                { label: '🔗 เชื่อมบัญชี', uri: `${base}/line/link?t=${t}` },
+              ]);
+          } else {
+            await replyLineButtons(token, event.replyToken,
+              'ยังไม่มีรายการในพอร์ตของคุณ 📭\nเพิ่มสินทรัพย์ในแอปก่อน', [
                 { label: '➕ เพิ่มสินทรัพย์', uri: `${base}/add` },
                 { label: '📊 เปิดแอป', uri: `${base}/` },
               ]);
-          } else {
-            await replyLineText(token, event.replyToken, buildPortfolioSummaryText(assets));
           }
         } else {
           await replyLineText(token, event.replyToken,
