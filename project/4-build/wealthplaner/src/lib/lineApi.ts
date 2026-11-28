@@ -23,6 +23,16 @@ export async function replyLineText(token: string, replyToken: string, text: str
   if (!res.ok) throw new Error(`LINE reply ${res.status}: ${await res.text()}`);
 }
 
+/** reply ด้วย Flex message (การ์ดสรุปพอร์ต · Batch 5.4) */
+export async function replyLineFlex(token: string, replyToken: string, altText: string, contents: unknown): Promise<void> {
+  const res = await fetch(REPLY_URL, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ replyToken, messages: [{ type: 'flex', altText: altText.slice(0, 400), contents }] }),
+  });
+  if (!res.ok) throw new Error(`LINE flex ${res.status}: ${await res.text()}`);
+}
+
 // ── ข้อความแบบปุ่ม/การ์ด (CR-WPN-005/007) — ปุ่มลิงก์ (uri) หรือปุ่มกดในแชต (postback) ──
 export type LineUriAction = { label: string; uri: string };
 export type LinePostbackAction = { label: string; data: string };
