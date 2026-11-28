@@ -5,8 +5,8 @@
 from PIL import Image, ImageDraw, ImageFont
 import os, math
 
-W, H = 2500, 1686
-COLS, ROWS = 3, 2
+W, H = 2500, 843   # compact (3 ช่องแนวนอน)
+COLS, ROWS = 3, 1
 BG = (14, 10, 28)
 CARD = (24, 19, 48)
 BORDER = (58, 48, 110)
@@ -80,17 +80,15 @@ def ic_login(d, cx, iy, s, c):  # ลูกศรเข้าประตู
     d.polygon([(cx+s*0.25+8, iy), (cx+s*0.25-34, iy-30), (cx+s*0.25-34, iy+30)], fill=c)
     d.line([cx+s*0.55, iy-s, cx+s*0.55, iy+s], fill=c, width=18)
 
-# 4 ช่อง (2x2, 1250x843 ต่อช่อง) — ไม่มี dashboard/login
-# rect = (x0, y0, x1, y1) ในพิกัดเต็ม (ต้องตรงกับ areas ใน setup.sh)
+# 3 ช่องแนวนอน (833x843 ต่อช่อง) — rect = (x0, y0, x1, y1) ต้องตรงกับ areas ใน setup.sh
 CELLS = [
-    (ic_donut,       "พอร์ตรวม",     "Portfolio", ACCENT, (0, 0, 1250, 843)),
-    (ic_plus_circle, "เพิ่มสินทรัพย์", "Add",       GOLD,   (1250, 0, 2500, 843)),
-    (ic_chart,       "สรุปพอร์ต",     "Summary",   GOLD,   (0, 843, 1250, 1686)),
-    (ic_swap,        "ปรับพอร์ต",     "Rebalance", ACCENT, (1250, 843, 2500, 1686)),
+    (ic_donut,       "พอร์ตรวม",      "Portfolio", ACCENT, (0, 0, 833, 843)),
+    (ic_plus_circle, "เพิ่มสินทรัพย์", "Add",       GOLD,   (833, 0, 1666, 843)),
+    (ic_swap,        "ปรับพอร์ต",      "Rebalance", ACCENT, (1666, 0, 2500, 843)),
 ]
 
-f_th = font(92, index=1)
-f_en = font(52)
+f_th = font(70, index=1)
+f_en = font(44)
 
 img = Image.new("RGB", (W, H), BG)
 d = ImageDraw.Draw(img)

@@ -16,18 +16,17 @@ IMG=scripts/richmenu/richmenu.png
 [ -f "$IMG" ]   || { echo "❌ ไม่พบ $IMG — รัน: python3 scripts/richmenu/make-image.py ก่อน"; exit 1; }
 echo "ฐานลิงก์ (AUTH_URL) = $BASE"
 
-# 4 ช่อง (2500x1686, 2x2 → 1250x843 ต่อช่อง) — ต้องตรงกับ make-image.py
+# 3 ช่อง (2500x843, แนวนอน → 833x843 ต่อช่อง) — ต้องตรงกับ make-image.py
 read -r -d '' BODY <<JSON || true
 {
-  "size": { "width": 2500, "height": 1686 },
+  "size": { "width": 2500, "height": 843 },
   "selected": true,
   "name": "wealthplaner-main",
   "chatBarText": "เมนูหลัก",
   "areas": [
-    { "bounds": {"x":0,"y":0,"width":1250,"height":843},     "action": {"type":"uri","label":"พอร์ตรวม","uri":"$BASE/"} },
-    { "bounds": {"x":1250,"y":0,"width":1250,"height":843},  "action": {"type":"uri","label":"เพิ่มสินทรัพย์","uri":"$BASE/add"} },
-    { "bounds": {"x":0,"y":843,"width":1250,"height":843},   "action": {"type":"message","label":"สรุปพอร์ต","text":"สรุปพอร์ต"} },
-    { "bounds": {"x":1250,"y":843,"width":1250,"height":843},"action": {"type":"uri","label":"ปรับพอร์ต","uri":"$BASE/rebalance"} }
+    { "bounds": {"x":0,"y":0,"width":833,"height":843},      "action": {"type":"uri","label":"พอร์ตรวม","uri":"$BASE/"} },
+    { "bounds": {"x":833,"y":0,"width":833,"height":843},    "action": {"type":"uri","label":"เพิ่มสินทรัพย์","uri":"$BASE/add"} },
+    { "bounds": {"x":1666,"y":0,"width":834,"height":843},   "action": {"type":"uri","label":"ปรับพอร์ต","uri":"$BASE/rebalance"} }
   ]
 }
 JSON
