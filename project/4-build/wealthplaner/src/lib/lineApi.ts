@@ -70,6 +70,16 @@ export async function replyLineButtons(
   if (!res.ok) throw new Error(`LINE reply ${res.status}: ${await res.text()}`);
 }
 
+/** push Flex card ไปหาผู้ใช้ (แจ้งเตือนตามเวลา · Batch 5.5) · to = messaging userId */
+export async function pushLineFlex(token: string, to: string, altText: string, contents: unknown): Promise<void> {
+  const res = await fetch(PUSH_URL, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ to, messages: [{ type: 'flex', altText: altText.slice(0, 400), contents }] }),
+  });
+  if (!res.ok) throw new Error(`LINE push flex ${res.status}: ${await res.text()}`);
+}
+
 /** push ข้อความ+ปุ่มไปหาผู้ใช้ (ใช้ตอนยืนยันบนเว็บเสร็จ — replyToken หมดอายุแล้ว)
  *  to = messaging userId (จาก source.userId ของ webhook / claim.u) */
 export async function pushLineButtons(

@@ -19,3 +19,20 @@ export async function getOaLink(messagingUserId: string): Promise<string | null>
   if (!k) return null;
   return (await k.get(oaKey(messagingUserId))) ?? null;
 }
+
+/** คืนรายการที่เชื่อมไว้ทั้งหมด { messagingUserId, portfolioKey } (ใช้ตอน push แจ้งเตือน · Batch 5.5) */
+export async function listOaLinks(): Promise<{ messagingUserId: string; portfolioKey: string }[]> {
+  const k = kv();
+  if (!k) return [];
+  const out: { messagingUserId: string; portfolioKey: string }[] = [];
+  let cursor: string | undefined;
+  do {
+    const res = await k.list({ prefix: 'oa:', cursor });
+    for (const key of res.keys) {
+      const portfolioKey = await k.get(key.name);
+      if (portfolioKey) out.push({ messagingUserId: key.name.slice(3), portfolioKey });
+    }
+    cursor = res.list_complete ? undefined : res.cursor;
+  } while (cursor);
+  return out;
+}
