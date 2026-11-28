@@ -26,7 +26,7 @@ read -r -d '' BODY <<JSON || true
   "areas": [
     { "bounds": {"x":0,"y":0,"width":1250,"height":843},     "action": {"type":"uri","label":"พอร์ตรวม","uri":"$BASE/"} },
     { "bounds": {"x":1250,"y":0,"width":1250,"height":843},  "action": {"type":"uri","label":"เพิ่มสินทรัพย์","uri":"$BASE/add"} },
-    { "bounds": {"x":0,"y":843,"width":1250,"height":843},   "action": {"type":"uri","label":"รายการสลิป","uri":"$BASE/slips"} },
+    { "bounds": {"x":0,"y":843,"width":1250,"height":843},   "action": {"type":"message","label":"สรุปพอร์ต","text":"สรุปพอร์ต"} },
     { "bounds": {"x":1250,"y":843,"width":1250,"height":843},"action": {"type":"uri","label":"ปรับพอร์ต","uri":"$BASE/rebalance"} }
   ]
 }

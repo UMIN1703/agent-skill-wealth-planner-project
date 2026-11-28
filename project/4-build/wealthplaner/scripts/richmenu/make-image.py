@@ -68,6 +68,13 @@ def ic_swap(d, cx, iy, s, c):  # ปรับพอร์ต: ลูกศรข
     d.line([rx, iy-s, rx, iy+s-30], fill=c, width=18)
     d.polygon([(rx, iy+s+6), (rx-30, iy+s-40), (rx+30, iy+s-40)], fill=c)
 
+def ic_chart(d, cx, iy, s, c):  # สรุปพอร์ต: กราฟแท่ง 3 แท่ง + เส้นฐาน
+    base = iy + s
+    d.line([cx - s, base, cx + s, base], fill=c, width=14)
+    bw = s * 0.4
+    for x, h in ((cx - s*0.72, s*0.9), (cx, s*1.4), (cx + s*0.72, s*1.9)):
+        d.rounded_rectangle([x - bw/2, base - h, x + bw/2, base - 12], radius=8, fill=c)
+
 def ic_login(d, cx, iy, s, c):  # ลูกศรเข้าประตู
     d.line([cx-s, iy, cx+s*0.25, iy], fill=c, width=18)
     d.polygon([(cx+s*0.25+8, iy), (cx+s*0.25-34, iy-30), (cx+s*0.25-34, iy+30)], fill=c)
@@ -78,7 +85,7 @@ def ic_login(d, cx, iy, s, c):  # ลูกศรเข้าประตู
 CELLS = [
     (ic_donut,       "พอร์ตรวม",     "Portfolio", ACCENT, (0, 0, 1250, 843)),
     (ic_plus_circle, "เพิ่มสินทรัพย์", "Add",       GOLD,   (1250, 0, 2500, 843)),
-    (ic_receipt,     "รายการสลิป",   "Slips",     ACCENT, (0, 843, 1250, 1686)),
+    (ic_chart,       "สรุปพอร์ต",     "Summary",   GOLD,   (0, 843, 1250, 1686)),
     (ic_swap,        "ปรับพอร์ต",     "Rebalance", ACCENT, (1250, 843, 2500, 1686)),
 ]
 
