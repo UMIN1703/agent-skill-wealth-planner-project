@@ -3,10 +3,10 @@
 | รายการ | รายละเอียด |
 |---|---|
 | รหัสเอกสาร | REL-WPN-001 |
-| ฉบับแก้ไขครั้งที่ | 05 |
-| วันที่มีผลบังคับใช้ | 2026-11-24 |
+| ฉบับแก้ไขครั้งที่ | 06 |
+| วันที่มีผลบังคับใช้ | 2026-11-28 |
 | สถานะ | อนุมัติแล้ว |
-| เอกสารอ้างอิง | QAR-WPN-004 rev 00 · RVW-WPN-003 rev 00 · CR-WPN-012/013/014/015 · docs/deploy-cloudflare.md |
+| เอกสารอ้างอิง | QAR-WPN-005 rev 00 · RVW-WPN-004 rev 00 · CR-WPN-016/017/018 · docs/deploy-cloudflare.md |
 | ผู้จัดทำ | devops-release (บทบาท, solo) |
 
 ---
@@ -113,6 +113,15 @@ Deploy สำเร็จ 2026-11-21/22 · **Live: https://preview.wealthplaner.
 | เฝ้าดู | /privacy 200 · ราคา/FX สด (frankfurter.dev ย้ายจาก .app 301 → ชี้ตรง) · หน้าแรก/฿-indicator เรนเดอร์ · ยืนยันด้วยตา (เจ้าของ) |
 | ที่ต้องจำครั้งหน้า | /rebalance อ่านพอร์ตจริง (4.1) · เพิ่มฟิลด์ ticker (4.2) · ปิด backlog polish (3.x) |
 
+### 6.3 รอบ CR-016/017/018 (2026-11-28)
+
+| รายการ | ค่า |
+|---|---|
+| ผลลัพธ์ | สำเร็จ ไม่ต้องถอย · rebalance พอร์ตจริง + ticker + /terms + LINE OA ผู้ช่วย (สรุป/เชื่อมบัญชี/ข้อสังเกต/Flex/แจ้งเตือน) · ทดสอบ LINE/push จริงผ่าน (reply Flex, เชื่อมบัญชี found=1, push 3 type pushed=1) |
+| migration/Class B | `holdings.symbol` (รัน+ยืนยัน 201) · KV `oa:*` (เชื่อมบัญชี) · `CRON_SECRET` ตั้งแล้ว (Cloudflare prod + GitHub secret) · rich menu 3 ช่อง ติดตั้งแล้ว |
+| เฝ้าดู | webhook ตอบ (signature ตรง prod secret) · /api/cron/push 200 · /terms 200 · rich menu default = เมนู 3 ช่อง (ลบเมนูเก่า 3 อันทิ้ง) |
+| ที่ต้องจำครั้งหน้า | **LINE ใช้ราคาที่เก็บ ไม่สด** (ให้ apply live prices) · GitHub workflow อยู่บน `main` (แก้ 2 branch) · 5.6 LLM bot (ออปชัน) |
+
 ---
 
 ## 7. ประวัติการแก้ไข
@@ -125,3 +134,4 @@ Deploy สำเร็จ 2026-11-21/22 · **Live: https://preview.wealthplaner.
 | 03 | 2026-11-23 | §3 | deploy งาน CR-WPN-010 ขึ้น production (commit 0e63261): แก้ไข/ลบสินทรัพย์, หน้าสินทรัพย์ accordion/กล่องแยก, F009 KV-free (ปิด R2), Option B (สลิปไม่พึ่ง Google), ส่งออกรายงาน Google Sheet · LINE login/สลิป + Google export + rich menu ใช้งานจริงบนมือถือ · KV SLIP_INDEX bound · ยังค้าง: รัน migration updated_at (ให้ปุ่มแก้ไขเซฟได้) | ส่งมอบฟีเจอร์ CR-010 |
 | 04 | 2026-11-24 | §1,§4.4,§6 | **ปล่อย CR-WPN-011 ขึ้น production (deploy e73419d1, code commit 9451142)** — กราฟการเติบโตของพอร์ต (ไฮบริด), เปลี่ยนชื่อแบรนด์ WealthPlanner, โลโก้ login ใหม่, ลดหน้าเตือน Google (prompt consent ครั้งแรก) · **GO** (gate: RVW-WPN-002 APPROVE · QAR-WPN-003 PASS WITH ADVISORIES) · **ปิดเงื่อนไข migration ทั้งหมด**: รัน `holdings.updated_at` + `portfolio_snapshots` ใน Supabase แล้ว ยืนยัน HTTP 200 (ไม่ค้างแล้ว) · rollback-safe เพราะ migration additive (§4.4) · docs commits ff8abf8/475851b ไม่แตะโค้ด (ไม่ต้อง redeploy) | ส่งมอบฟีเจอร์ CR-011 + ปิดหนี้ migration |
 | 05 | 2026-11-24 | §6.2 | **ปล่อย CR-012/013/014/015 ขึ้น production (ล่าสุด cd9b8bd9)** — prefs+เป้าหมายตามความเสี่ยง, หน้า privacy, ราคา/FX สด (dual-FX), UX/ดีไซน์ (SSO-only, แบบประเมินหน้าแยก, .icon-btn, แก้ฟอร์ม/topbar) · **GO** (RVW-WPN-003 APPROVE WITH CHANGES · QAR-WPN-004 PASS WITH ADVISORIES · 0 BLOCKER) · migration เพิ่มรอบนี้มีแค่ `user_prefs` (CR-012) รัน+ยืนยันแล้ว · rollback-safe (additive) · MAJOR ค้าง = /rebalance ยังใช้ mock (backlog 4.1) | ส่งมอบ CR-012→015 + ปิดหนี้ gate |
+| 06 | 2026-11-28 | §1,§6.3 | **ปล่อย CR-016/017/018 ขึ้น production** — rebalance พอร์ตจริง+ฟิลด์ ticker (016), หน้า /terms (017), LINE OA ผู้ช่วย (สรุป/เชื่อมบัญชี OA/ข้อสังเกต/Flex/แจ้งเตือน 3 รอบ) (018) · **GO** (RVW-WPN-004 APPROVE WITH CHANGES · QAR-WPN-005 PASS WITH ADVISORIES · 0 BLOCKER) · Class B: migration `holdings.symbol` (รัน+ยืนยัน), KV `oa:*`, `CRON_SECRET` (ตั้งแล้ว prod+GitHub) · rollback-safe (additive) · MAJOR ค้าง = LINE ใช้ราคาที่เก็บไม่สด (backlog) | ส่งมอบ CR-016→018 + ปิดหนี้ gate |

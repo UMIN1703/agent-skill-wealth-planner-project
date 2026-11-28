@@ -45,7 +45,9 @@
 | QAR-WPN-003 | รายงานการประกันคุณภาพ — รอบกราฟการเติบโต + rebrand (CR-WPN-011) | 00 | อนุมัติแล้ว | 2026-11-24 |
 | RVW-WPN-003 | รายงานผลการทบทวนโค้ด — รอบ CR-010/012/013/014/015 | 00 | อนุมัติแล้ว | 2026-11-24 |
 | QAR-WPN-004 | รายงานการประกันคุณภาพ — รอบ CR-010/012/013/014/015 | 00 | อนุมัติแล้ว | 2026-11-24 |
-| REL-WPN-001 | บันทึกการปล่อยของและแผนถอยกลับ — Cloudflare Pages (production) | 05 | อนุมัติแล้ว | 2026-11-24 |
+| RVW-WPN-004 | รายงานผลการทบทวนโค้ด — รอบ CR-016/017/018 | 00 | อนุมัติแล้ว | 2026-11-28 |
+| QAR-WPN-005 | รายงานการประกันคุณภาพ — รอบ CR-016/017/018 | 00 | อนุมัติแล้ว | 2026-11-28 |
+| REL-WPN-001 | บันทึกการปล่อยของและแผนถอยกลับ — Cloudflare Pages (production) | 06 | อนุมัติแล้ว | 2026-11-28 |
 
 สถานะที่ใช้ได้ — `ร่าง` · `รอทบทวน` · `อนุมัติแล้ว` · `ยกเลิก`
 
@@ -130,3 +132,6 @@ skill `document-control`
 | 2026-11-24 | — (build) | สร้าง (code) | 4.4 polish (ต่อ CR-014/016): ธง "● สด" บนรายการที่ได้ราคาสด (priceLive) ที่ /assets · ปุ่ม "ปรับให้ครบ 100%" (normalize สัดส่วน) ที่ /rebalance · ราคาทองสด deferred (ไม่มีแหล่งฟรี ToS ชัด เหมือน SET) · tsc สะอาด, 59 เทส · deploy 8f65d053 · commit 300bb82 · ไม่มี Class B |
 | 2026-11-28 | CR-WPN-018 | สร้าง+อนุมัติ | Batch 5: LINE OA ผู้ช่วย — (5.1) webhook "สรุปพอร์ต"→reply สรุปจริง · (5.1b) เชื่อมบัญชี OA (KV oa:* map messaging↔portfolio key, /line/link) ข้ามปัญหา userId ต่าง provider · (5.2) rich menu "สรุปพอร์ต" message action · (5.3) ข้อสังเกต rule-based + disclaimer · (5.4) การ์ด Flex · (5.5) /api/cron/push + pushLineFlex + GitHub Actions รายสัปดาห์ (บน main) · Class B = KV oa:* + CRON_SECRET (ตั้งแล้ว) · tsc สะอาด, 64 เทส · push จริง links=1/pushed=1 · commits 673b3ab→dab64fe |
 | 2026-11-28 | CR-WPN-018 | แก้ไข (rev 01) | CR-49: แจ้งเตือนเป็นรอบปฏิทินตายตัว — /api/cron/push?type=monthly|rebalance|risk (ต้นเดือน/6เดือน/ปี) + workflow 3 cron (map github.event.schedule→type, บน main) · ทดสอบครบ 3 type pushed=1 · deploy 2ba2f0e5 · commits 7a26664 + main 2c4c6bc |
+| 2026-11-28 | RVW-WPN-004 | สร้าง+อนุมัติ | ทบทวนโค้ด CR-016/017/018 · **APPROVE WITH CHANGES** · 0 BLOCKER · 1 MAJOR (LINE สรุป/push ใช้ราคาที่เก็บ ไม่ apply live prices เหมือนเว็บ) + MINOR (DRY targets-map, CRON_SECRET ใน query, email ฮาร์ดโค้ด) → backlog · tsc สะอาด, 64 เทส |
+| 2026-11-28 | QAR-WPN-005 | สร้าง+อนุมัติ | QA CR-016/017/018 (functional/visual/a11y, static + ทดสอบ LINE จริง) · **PASS WITH ADVISORIES** · 0 BLOCKER · 1 MAJOR (LINE ราคาไม่สด) + MINOR (สลิปไม่มี ticker, modal focus-trap, ยังไม่รัน axe) |
+| 2026-11-28 | REL-WPN-001 | แก้ไข (rev 06) | ปล่อย CR-016/017/018 ขึ้น prod: rebalance พอร์ตจริง+ticker, /terms, LINE OA ผู้ช่วย · **GO** (RVW-004 + QAR-005) · Class B: holdings.symbol(รัน) + KV oa:* + CRON_SECRET(ตั้งแล้ว) + rich menu 3 ช่อง · rollback-safe · MAJOR ค้าง = LINE ราคาไม่สด |
