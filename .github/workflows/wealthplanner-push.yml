@@ -1,0 +1,20 @@
+# แจ้งเตือนสรุปพอร์ตรายสัปดาห์ผ่าน LINE (WealthPlanner · Batch 5.5)
+# เรียก endpoint /api/cron/push ตามเวลา → push การ์ดสรุปให้ผู้ใช้ที่เชื่อม OA
+# ต้องตั้ง GitHub repo secret: CRON_SECRET (ค่าเดียวกับที่ตั้งใน Cloudflare Pages)
+name: WealthPlanner weekly push
+
+on:
+  schedule:
+    - cron: '0 1 * * 1'   # ทุกวันจันทร์ 01:00 UTC = 08:00 เวลาไทย
+  workflow_dispatch: {}   # กดรันเองได้ (ทดสอบ)
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger portfolio push
+        run: |
+          code=$(curl -s -o /tmp/r.json -w '%{http_code}' \
+            "https://wealthplaner.pages.dev/api/cron/push?key=${{ secrets.CRON_SECRET }}")
+          echo "HTTP $code"; cat /tmp/r.json
+          test "$code" = "200"
