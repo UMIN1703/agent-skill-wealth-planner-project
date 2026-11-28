@@ -35,7 +35,7 @@
 | CR-WPN-015 | Change request — ปรับ UX/ดีไซน์ (แก้ฟอร์ม, .icon-btn, topbar) + SSO-only + แบบประเมินหน้าแยก + risk onboarding | 00 | อนุมัติแล้ว | 2026-11-24 |
 | CR-WPN-016 | Change request — rebalance อ่านพอร์ตจริง + ฟิลด์ symbol/ticker ต่อรายการ (ปิด 2 MAJOR จาก RVW-003/QAR-004) | 00 | อนุมัติแล้ว | 2026-11-24 |
 | CR-WPN-017 | Change request — หน้าข้อกำหนดการใช้งาน (/terms) + ลิงก์จาก login | 00 | อนุมัติแล้ว | 2026-11-24 |
-| CR-WPN-018 | Change request — LINE OA เป็นผู้ช่วย (สรุปพอร์ต text/Flex + เชื่อมบัญชี OA + ข้อสังเกต + แจ้งเตือน push) | 00 | อนุมัติแล้ว | 2026-11-28 |
+| CR-WPN-018 | Change request — LINE OA เป็นผู้ช่วย (สรุปพอร์ต text/Flex + เชื่อมบัญชี OA + ข้อสังเกต + แจ้งเตือน push) | 01 | อนุมัติแล้ว | 2026-11-28 |
 | TST-WPN-001 | Test cases + traceability matrix — WealthPlaner | 00 | ร่าง | 2026-08-29 |
 | DSN-WPN-001 | ระบบออกแบบและข้อกำหนดหน้าจอ (Neon Dark) — WealthPlaner | 00 | ร่าง | 2026-08-31 |
 | QAR-WPN-001 | รายงานการประกันคุณภาพ (F001–F006) — WealthPlaner | 00 | ร่าง | 2026-09-19 |
@@ -129,3 +129,4 @@ skill `document-control`
 | 2026-11-24 | CR-WPN-017 | สร้าง+อนุมัติ | เปิดคำขอ+สร้าง (ข้อ 4.3): หน้า /terms สาธารณะ 10 หัวข้อ — ไม่ใช่คำแนะนำการลงทุน + as-is + ข้อจำกัดความรับผิด + ลิงก์จาก footer login (เดิม #) · smoke 200 · deploy 1e90d0ed · ไม่มี Class B |
 | 2026-11-24 | — (build) | สร้าง (code) | 4.4 polish (ต่อ CR-014/016): ธง "● สด" บนรายการที่ได้ราคาสด (priceLive) ที่ /assets · ปุ่ม "ปรับให้ครบ 100%" (normalize สัดส่วน) ที่ /rebalance · ราคาทองสด deferred (ไม่มีแหล่งฟรี ToS ชัด เหมือน SET) · tsc สะอาด, 59 เทส · deploy 8f65d053 · commit 300bb82 · ไม่มี Class B |
 | 2026-11-28 | CR-WPN-018 | สร้าง+อนุมัติ | Batch 5: LINE OA ผู้ช่วย — (5.1) webhook "สรุปพอร์ต"→reply สรุปจริง · (5.1b) เชื่อมบัญชี OA (KV oa:* map messaging↔portfolio key, /line/link) ข้ามปัญหา userId ต่าง provider · (5.2) rich menu "สรุปพอร์ต" message action · (5.3) ข้อสังเกต rule-based + disclaimer · (5.4) การ์ด Flex · (5.5) /api/cron/push + pushLineFlex + GitHub Actions รายสัปดาห์ (บน main) · Class B = KV oa:* + CRON_SECRET (ตั้งแล้ว) · tsc สะอาด, 64 เทส · push จริง links=1/pushed=1 · commits 673b3ab→dab64fe |
+| 2026-11-28 | CR-WPN-018 | แก้ไข (rev 01) | CR-49: แจ้งเตือนเป็นรอบปฏิทินตายตัว — /api/cron/push?type=monthly|rebalance|risk (ต้นเดือน/6เดือน/ปี) + workflow 3 cron (map github.event.schedule→type, บน main) · ทดสอบครบ 3 type pushed=1 · deploy 2ba2f0e5 · commits 7a26664 + main 2c4c6bc |

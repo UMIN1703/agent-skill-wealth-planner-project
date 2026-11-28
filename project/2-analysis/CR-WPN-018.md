@@ -3,7 +3,7 @@
 | รายการ | รายละเอียด |
 |---|---|
 | รหัสเอกสาร | CR-WPN-018 |
-| ฉบับแก้ไขครั้งที่ | 00 |
+| ฉบับแก้ไขครั้งที่ | 01 |
 | วันที่มีผลบังคับใช้ | 2026-11-28 |
 | สถานะ | อนุมัติแล้ว |
 | เอกสารอ้างอิง | REQ-WPN-001 F009/F007 · CR-WPN-002/005/012 · DSN-WPN-001 |
@@ -49,8 +49,10 @@ LINE ให้ userId ต่างกันระหว่าง LINE Login chan
 ### CR-48 · การ์ด Flex
 `buildPortfolioFlex` — bubble พื้นดำ brand + มูลค่า/P&L/สัดส่วน (แถบ bar ต่อหมวด) + ข้อสังเกต + ปุ่มเปิดแอป · `replyLineFlex` ใน lineApi · webhook ใช้ Flex, fallback เป็นข้อความถ้า flex พลาด
 
-### CR-49 · แจ้งเตือน push ตามเวลา
-Cloudflare Pages ไม่มี cron → endpoint `/api/cron/push?key=<CRON_SECRET>` (GET/POST) · `listOaLinks` (KV list) → วน push การ์ด Flex ให้ผู้ใช้ที่เชื่อม (`pushLineFlex`) · พอร์ตว่าง = ข้าม · scheduler ภายนอก = GitHub Actions (`.github/workflows/wealthplanner-push.yml`, ทุกจันทร์ 08:00 ICT · ไฟล์อยู่บน branch `main` เพราะ Actions schedule ทำงานจาก default branch)
+### CR-49 · แจ้งเตือน push ตามรอบปฏิทิน (rev 01)
+Cloudflare Pages ไม่มี cron → endpoint `/api/cron/push?key=<CRON_SECRET>&type=<...>` (GET/POST) · `listOaLinks` (KV list) → วน push ตาม **type** (ปฏิทินตายตัว):
+**monthly** (ทุกต้นเดือน) = การ์ด Flex สรุป + ชวนอัปเดตข้อมูล · **rebalance** (ม.ค./ก.ค.) = ชวนปรับสมดุล + ปุ่ม /rebalance · **risk** (ม.ค.) = ชวนประเมินความเสี่ยง + ปุ่ม /profile/risk (ไม่พึ่งพอร์ต) ·
+พอร์ตว่าง = ข้าม (ยกเว้น risk) · scheduler = GitHub Actions `.github/workflows/wealthplanner-push.yml` (3 cron → map `github.event.schedule`→type · ไฟล์อยู่บน branch `main` เพราะ schedule ทำงานจาก default branch)
 
 ---
 
@@ -70,4 +72,5 @@ Cloudflare Pages ไม่มี cron → endpoint `/api/cron/push?key=<CRON_SEC
 
 | Rev | Date | Clauses | Substance and reason | Author | Approver |
 |---|---|---|---|---|---|
+| 01 | 2026-11-28 | CR-49 | เปลี่ยนแจ้งเตือนเป็นรอบปฏิทินตายตัว: monthly(ต้นเดือน)/rebalance(ม.ค.+ก.ค.)/risk(ม.ค.) ผ่าน ?type= + workflow 3 cron | system-analyst | เจ้าของโครงการ (solo) |
 | 00 | 2026-11-28 | All | เปิดคำขอ: LINE OA เป็นผู้ช่วย — สรุปพอร์ต (text/Flex), เชื่อมบัญชี OA (KV map ข้ามปัญหา provider), rich menu, ข้อสังเกต rule-based, แจ้งเตือน push (cron ภายนอก) · Class B = KV oa:* + CRON_SECRET | system-analyst | เจ้าของโครงการ (solo) |
