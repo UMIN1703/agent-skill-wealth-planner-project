@@ -20,6 +20,8 @@ export default function RiskForm({ initial }: { initial?: RiskResult | null }) {
   const dirty = answered > 0 && !toast; // ตอบแล้วอย่างน้อย 1 ข้อ และยังไม่บันทึกสำเร็จ
   const dirtyRef = useRef(dirty);
   dirtyRef.current = dirty;
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
 
   // เตือนตอนปิด/รีเฟรช/ออกจากแท็บ ถ้ามีงานค้าง (SPA nav จัดการผ่านปุ่มย้อนกลับ/โมดอลเอง)
   useEffect(() => {
@@ -28,12 +30,27 @@ export default function RiskForm({ initial }: { initial?: RiskResult | null }) {
     return () => window.removeEventListener('beforeunload', h);
   }, []);
 
-  // modal: ปิดด้วย Esc (a11y)
+  // modal: ปิดด้วย Esc + กัก focus ไว้ในกล่อง (focus-trap) + คืน focus ให้ตัวที่เปิดตอนปิด (WCAG 2.1.2/2.4.3)
   useEffect(() => {
     if (!leaveOpen) return;
-    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') setLeaveOpen(false); };
+    restoreFocusRef.current = document.activeElement as HTMLElement | null;
+    const focusables = () => Array.from(
+      dialogRef.current?.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])') ?? [],
+    ).filter((el) => !el.hasAttribute('disabled'));
+    const h = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setLeaveOpen(false); return; }
+      if (e.key !== 'Tab') return;
+      const f = focusables();
+      if (f.length === 0) return;
+      const first = f[0], last = f[f.length - 1], active = document.activeElement as HTMLElement;
+      if (e.shiftKey && (active === first || !dialogRef.current?.contains(active))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (active === last || !dialogRef.current?.contains(active))) { e.preventDefault(); first.focus(); }
+    };
     window.addEventListener('keydown', h);
-    return () => window.removeEventListener('keydown', h);
+    return () => {
+      window.removeEventListener('keydown', h);
+      restoreFocusRef.current?.focus?.(); // คืน focus ให้ปุ่มย้อนกลับที่เปิดโมดอล
+    };
   }, [leaveOpen]);
 
   function goBack() {
@@ -116,13 +133,14 @@ export default function RiskForm({ initial }: { initial?: RiskResult | null }) {
 
       {/* modal เตือน unsaved */}
       {leaveOpen && (
-        <div role="dialog" aria-modal="true" onClick={() => setLeaveOpen(false)} style={{
+        <div role="dialog" aria-modal="true" aria-labelledby="risk-leave-title" aria-describedby="risk-leave-desc"
+          onClick={() => setLeaveOpen(false)} style={{
           position: 'fixed', inset: 0, zIndex: 70, background: 'rgba(0,0,0,.55)',
           display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24,
         }}>
-          <div onClick={(e) => e.stopPropagation()} className="card" style={{ maxWidth: 340, width: '100%', margin: 0 }}>
-            <h2 style={{ fontSize: 17, margin: '0 0 6px' }}>ยังไม่ได้บันทึก</h2>
-            <p style={{ fontSize: 14, color: 'var(--muted)', margin: '0 0 16px', lineHeight: 1.6 }}>
+          <div ref={dialogRef} onClick={(e) => e.stopPropagation()} className="card" style={{ maxWidth: 340, width: '100%', margin: 0 }}>
+            <h2 id="risk-leave-title" style={{ fontSize: 17, margin: '0 0 6px' }}>ยังไม่ได้บันทึก</h2>
+            <p id="risk-leave-desc" style={{ fontSize: 14, color: 'var(--muted)', margin: '0 0 16px', lineHeight: 1.6 }}>
               คุณทำแบบประเมินค้างไว้ ({answered}/{RISK_QUESTIONS.length} ข้อ) · ออกโดยไม่บันทึกใช่ไหม?
             </p>
             <div style={{ display: 'flex', gap: 10 }}>
