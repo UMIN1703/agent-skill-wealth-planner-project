@@ -1,6 +1,6 @@
 # Deploy — Cloudflare Pages (next-on-pages)
 
-คู่มือปล่อย WealthPlaner ขึ้น Cloudflare Pages · อ้างอิง REL-WPN-001
+คู่มือปล่อย WealthPlanner ขึ้น Cloudflare Pages · อ้างอิง REL-WPN-001
 ขั้นตอนที่ต้องใช้ **บัญชี Cloudflare ของคุณ** (login/secrets/bindings) — รันเองใน Terminal
 (หรือพิมพ์ `! <คำสั่ง>` ในแชตเพื่อให้รันในเซสชันนี้; `wrangler login` ต้องทำใน Terminal จริงเพราะเปิดเบราว์เซอร์)
 

@@ -1,4 +1,4 @@
-# รายงานการประกันคุณภาพ — WealthPlaner · รอบ IA restructure (CR-WPN-009)
+# รายงานการประกันคุณภาพ — WealthPlanner · รอบ IA restructure (CR-WPN-009)
 
 | รายการ | รายละเอียด |
 |---|---|

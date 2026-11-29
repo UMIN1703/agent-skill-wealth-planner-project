@@ -22,7 +22,7 @@
 - ✅ กราฟแสดงเมื่อพอร์ตไม่ว่าง (guard `!s.isEmpty`) · ต้นทุนสะสมคำนวณจาก `created_at` จริง (เทส TC-F002-growth ยืนยัน cumulative + ค่าสดเดือนปัจจุบัน + อนาคต=null)
 - ✅ migration ยืนยันแล้ว (HTTP 200): `holdings.updated_at` → ปุ่มแก้ไขเซฟได้ · `portfolio_snapshots` → `recordSnapshot` upsert รายวันได้
 - ✅ เดือนปัจจุบันใช้ค่าสด → มีจุดมูลค่าเสมอแม้ snapshot ยังน้อย (ไม่มีสถานะกราฟว่างแปลก ๆ)
-- [MINOR] rename `REPORT_NAME`/`LEDGER_NAME` → "WealthPlanner Report/Ledger": ผู้ใช้ที่เคยมีไฟล์ชื่อเก่า "WealthPlaner …" จะถูกสร้างไฟล์ใหม่ซ้ำ (ไม่พบไฟล์เดิม) · ผลกระทบต่ำ (ยังไม่มี report เดิมในระบบ) → advisory
+- [MINOR] rename `REPORT_NAME`/`LEDGER_NAME` → "WealthPlanner Report/Ledger": ผู้ใช้ที่เคยมีไฟล์ชื่อเก่า "WealthPlanner …" จะถูกสร้างไฟล์ใหม่ซ้ำ (ไม่พบไฟล์เดิม) · ผลกระทบต่ำ (ยังไม่มี report เดิมในระบบ) → advisory
 - [MINOR] เดโม (sampleAssets ไม่มี `createdAt`) → ต้นทุนสะสมเกาะเดือน 0 ทั้งก้อน (เส้นแบนแล้วมีจุดปัจจุบัน) · เป็นพฤติกรรมที่อธิบายได้ ไม่ใช่ข้อมูลผิด
 
 ## 3. Visual & Design System [PASS]

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# WealthPlaner — rollback script (devops-release deliverable, G6 §3)
+# WealthPlanner — rollback script (devops-release deliverable, G6 §3)
 # ถอยกลับ Vercel (web) + Supabase (schema) ไปยัง release ก่อนหน้า
 #
 # กติกาสำคัญ (ตรงกับ working condition + gate):

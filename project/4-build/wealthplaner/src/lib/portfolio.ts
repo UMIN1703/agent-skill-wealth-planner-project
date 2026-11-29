@@ -1,4 +1,4 @@
-// WealthPlaner — portfolio aggregation (F002)
+// WealthPlanner — portfolio aggregation (F002)
 // Rolls held assets across brokers into one total + allocation by asset type.
 // Reuses the finance rules (BR-03/05). Pure — no I/O.
 

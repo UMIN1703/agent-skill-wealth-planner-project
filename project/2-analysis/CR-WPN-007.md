@@ -1,4 +1,4 @@
-# Change request — WealthPlaner · ยืนยันเข้าพอร์ตผ่านการ์ด LINE (confirm/cancel → success)
+# Change request — WealthPlanner · ยืนยันเข้าพอร์ตผ่านการ์ด LINE (confirm/cancel → success)
 
 | รายการ | รายละเอียด |
 |---|---|

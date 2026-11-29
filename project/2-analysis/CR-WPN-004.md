@@ -1,4 +1,4 @@
-# Change request — WealthPlaner · เชื่อมสลิป (F009) เข้าพอร์ต (F001/F002)
+# Change request — WealthPlanner · เชื่อมสลิป (F009) เข้าพอร์ต (F001/F002)
 
 | รายการ | รายละเอียด |
 |---|---|

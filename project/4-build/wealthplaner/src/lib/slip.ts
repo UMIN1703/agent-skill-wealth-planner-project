@@ -1,4 +1,4 @@
-// WealthPlaner — slip capture core (F009, CR-WPN-002)
+// WealthPlanner — slip capture core (F009, CR-WPN-002)
 // ส่งรูปสลิปเข้า LINE OA → ยืนยันบนเว็บ → ซิงค์ Google Drive/Sheets ของผู้ใช้
 // ส่วนนี้ "บริสุทธิ์" (pure) — ไม่มี I/O จริง: ตรวจ validate, map เป็นแถว Sheets,
 // กันซ้ำ, และตรวจลายเซ็น webhook ของ LINE (HMAC-SHA256 ผ่าน Web Crypto —

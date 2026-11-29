@@ -1,4 +1,4 @@
-# Change request — WealthPlaner · เพิ่มฟีเจอร์ F009 Slip-to-Ledger
+# Change request — WealthPlanner · เพิ่มฟีเจอร์ F009 Slip-to-Ledger
 
 | รายการ | รายละเอียด |
 |---|---|
@@ -59,7 +59,7 @@
 | | Text |
 |---|---|
 | **Current** | ชุดฟีเจอร์ = F001–F008 · ไม่มีช่องทางรับสลิปผ่าน LINE · ไม่มี sync ขึ้น Drive/Sheets ของผู้ใช้ |
-| **Proposed** | เพิ่ม **F009 Slip-to-Ledger**: ผู้ใช้ส่งรูปสลิปเข้า LINE OA → ระบบรับผ่าน Messaging API webhook (ตรวจ `x-line-signature`) → พักไว้ใน staging → ผู้ใช้เปิดเว็บ(login อยู่) ยืนยัน/กรอกยอด·วันที่·หมวด → อัปรูปขึ้น Google Drive ของผู้ใช้ (`/WealthPlaner/slips/`) + append แถวใน Google Sheets ของผู้ใช้ แล้วนำออกจาก staging |
+| **Proposed** | เพิ่ม **F009 Slip-to-Ledger**: ผู้ใช้ส่งรูปสลิปเข้า LINE OA → ระบบรับผ่าน Messaging API webhook (ตรวจ `x-line-signature`) → พักไว้ใน staging → ผู้ใช้เปิดเว็บ(login อยู่) ยืนยัน/กรอกยอด·วันที่·หมวด → อัปรูปขึ้น Google Drive ของผู้ใช้ (`/WealthPlanner/slips/`) + append แถวใน Google Sheets ของผู้ใช้ แล้วนำออกจาก staging |
 
 **Impact** — ดู §4
 

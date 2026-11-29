@@ -1,4 +1,4 @@
-// WealthPlaner — ชั้นข้อมูลจริงของพอร์ต (F001/F002 · CR-WPN-006)
+// WealthPlanner — ชั้นข้อมูลจริงของพอร์ต (F001/F002 · CR-WPN-006)
 // ใช้ Supabase PostgREST ตรง ๆ ด้วย service_role key (ฝั่งเซิร์ฟเวอร์เท่านั้น — อย่าส่งไปฝั่ง client)
 // ไม่มี creds (เช่น dev ที่ยังไม่ตั้งค่า) → ทุกฟังก์ชันคืน null/เงียบ แล้ว caller fallback เป็น sampleAssets
 import { getVar } from './cfEnv.ts';

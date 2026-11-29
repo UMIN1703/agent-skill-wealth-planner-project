@@ -1,4 +1,4 @@
-# Test cases — WealthPlaner (F001–F007)
+# Test cases — WealthPlanner (F001–F007)
 
 | รายการ | รายละเอียด |
 |---|---|

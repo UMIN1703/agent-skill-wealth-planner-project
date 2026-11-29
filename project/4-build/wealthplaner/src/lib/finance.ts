@@ -1,4 +1,4 @@
-// WealthPlaner — core finance rules
+// WealthPlanner — core finance rules
 // Implements the behaviour spec in SRS-WPN-001 §6.1 (BR-01..BR-06).
 // Pure functions, no I/O — external price fetching (F003/F004 integration) is
 // gated on O1 (ToS) and lives elsewhere; these rules operate on values given.

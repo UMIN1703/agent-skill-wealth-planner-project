@@ -1,4 +1,4 @@
-# Change request — WealthPlaner · ชั้นข้อมูลพอร์ตจริง (Supabase) สำหรับ F001/F002
+# Change request — WealthPlanner · ชั้นข้อมูลพอร์ตจริง (Supabase) สำหรับ F001/F002
 
 | รายการ | รายละเอียด |
 |---|---|

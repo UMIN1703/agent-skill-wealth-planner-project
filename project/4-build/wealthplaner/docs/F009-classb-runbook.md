@@ -21,7 +21,7 @@
 
 โค้ด (`src/auth.ts`) ขอ scope `drive.file` + `spreadsheets` ให้อัตโนมัติแล้ว เจ้าของต้องเปิดฝั่ง Google:
 
-1. [Google Cloud Console](https://console.cloud.google.com) → โปรเจกต์เดิมของ WealthPlaner
+1. [Google Cloud Console](https://console.cloud.google.com) → โปรเจกต์เดิมของ WealthPlanner
 2. **APIs & Services → Enable**: **Google Drive API** และ **Google Sheets API**
 3. **OAuth consent screen → Scopes → Add**: `.../auth/drive.file` (ไม่ sensitive) และ `.../auth/spreadsheets` (**sensitive** — ใช้กับ test users ได้เลย, ถ้าจะ public ต้องผ่าน verification)
 4. เพิ่มตัวเองใน **Test users**
@@ -58,4 +58,4 @@ npm run deploy    # next-on-pages build + wrangler pages deploy
 ## เช็กเมื่อเสร็จ (end-to-end)
 1. ส่งรูปสลิปเข้าแชต LINE OA → ได้ข้อความตอบรับ + ลิงก์
 2. เปิดเว็บ (login Google เพื่อให้มีสิทธิ์ Drive) → หน้า `/slips` เห็นสลิปค้าง
-3. กรอกยอด/วันที่/หมวด → ยืนยัน → เห็นไฟล์ใน Google Drive `/WealthPlaner/slips/` + แถวใน Sheet `WealthPlaner Ledger`
+3. กรอกยอด/วันที่/หมวด → ยืนยัน → เห็นไฟล์ใน Google Drive `/WealthPlanner/slips/` + แถวใน Sheet `WealthPlanner Ledger`

@@ -1,4 +1,4 @@
-# รายงานผลการทบทวนโค้ด — WealthPlaner · รอบ IA restructure (CR-WPN-009)
+# รายงานผลการทบทวนโค้ด — WealthPlanner · รอบ IA restructure (CR-WPN-009)
 
 | รายการ | รายละเอียด |
 |---|---|

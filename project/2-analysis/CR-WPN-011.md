@@ -23,7 +23,7 @@
 | # | เรื่อง | กระทบ | Class B |
 |---|---|---|---|
 | CR-25 | กราฟการเติบโตของพอร์ตรายเดือนทั้งปี (ไฮบริด: ต้นทุนสะสม + มูลค่าจริงจาก snapshot) | F002 · DSN | migration `portfolio_snapshots` |
-| CR-26 | เปลี่ยนชื่อแบรนด์ที่ผู้ใช้เห็น `WealthPlaner` → `WealthPlanner` (ให้ตรงกับ Google consent) | F008 | ไม่มี |
+| CR-26 | เปลี่ยนชื่อแบรนด์ที่ผู้ใช้เห็น `WealthPlanner` → `WealthPlanner` (ให้ตรงกับ Google consent) | F008 | ไม่มี |
 | CR-27 | โลโก้ใหม่หน้า login (เครื่องหมาย "W") | F008 · DSN | ไม่มี |
 | CR-28 | ลดหน้าเตือน Google "unverified app" ให้ขึ้นครั้งแรกครั้งเดียว (ไม่ทุก login) | F008 | ไม่มี |
 
@@ -40,9 +40,9 @@
 - **Class B:** migration สร้างตาราง `portfolio_snapshots` (unique `user_key,as_of`) — ไฟล์ `docs/supabase-snapshots.sql` (idempotent)
 
 ### CR-26 · เปลี่ยนชื่อแบรนด์ให้ตรงกับ Google
-ชื่อที่ผู้ใช้เห็นทุกจุดเปลี่ยนจาก `WealthPlaner` → `WealthPlanner` (สอง n) เพื่อให้ตรงกับ App name ในหน้า OAuth consent ที่เจ้าของตั้งไว้:
+ชื่อที่ผู้ใช้เห็นทุกจุดเปลี่ยนจาก `WealthPlanner` → `WealthPlanner` (สอง n) เพื่อให้ตรงกับ App name ในหน้า OAuth consent ที่เจ้าของตั้งไว้:
 หัวหน้า login · `<title>`/metadata · ชื่อ fallback ในโปรไฟล์+ตั้งค่าบัญชี · ถ้อยคำหน้าสลิป · ชื่อไฟล์ชีต **"WealthPlanner Report"** / **"WealthPlanner Ledger"** ·
-**หมายเหตุ:** รหัสเอกสาร/โค้ดโครงการยังเป็น `WPN` และชื่อในเอกสารควบคุมยังเขียน "WealthPlaner/WealthPlanner" ปนได้ (ไม่กวาดย้อนในรอบนี้ — เป็นชื่อแสดงผล ไม่ใช่รหัส)
+**หมายเหตุ:** รหัสเอกสาร/โค้ดโครงการยังเป็น `WPN` และชื่อในเอกสารควบคุมยังเขียน "WealthPlanner/WealthPlanner" ปนได้ (ไม่กวาดย้อนในรอบนี้ — เป็นชื่อแสดงผล ไม่ใช่รหัส)
 
 ### CR-27 · โลโก้ใหม่หน้า login
 แทนไอคอน trending-up (inline SVG) ด้วยเครื่องหมายแบรนด์ตัว **"W"** (`public/brand-w.png`, สีขาว) วางในกรอบสี่เหลี่ยมสีแบรนด์เดิม (`.auth-logo`) — คง CI เดิม
@@ -66,7 +66,7 @@ flow ผูก Google เข้าบัญชี LINE (`googleLink.ts`) **ค�
 ## 5. ไม่รวมในรอบนี้ (backlog)
 - ~~กราฟ: แตะดูค่าต่อเดือน (tooltip) + ปุ่มสลับปี~~ **ทำแล้ว rev 01** · เก็บ snapshot ถี่กว่ารายวัน/ผ่าน cron · backfill มูลค่าย้อนหลัง (ทำไม่ได้ — ไม่มีราคาย้อนหลัง)
 - Google verification เต็มรูปแบบ (custom domain + privacy policy) เพื่อลบหน้าเตือนถาวร
-- กวาดเปลี่ยนชื่อ "WealthPlaner" ในเอกสารควบคุม/คอมเมนต์โค้ดให้เป็น "WealthPlanner" ทั้งหมด
+- กวาดเปลี่ยนชื่อ "WealthPlanner" ในเอกสารควบคุม/คอมเมนต์โค้ดให้เป็น "WealthPlanner" ทั้งหมด
 
 ## 6. Revision history
 

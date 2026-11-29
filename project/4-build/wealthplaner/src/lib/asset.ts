@@ -1,4 +1,4 @@
-// WealthPlaner — asset input validation (F001)
+// WealthPlanner — asset input validation (F001)
 // Implements REQ-WPN-001 F001 AC-01/E01/E02/E04 and the model rules in
 // SRS-WPN-001 §4.2 (quantity > 0, cost_price >= 0, unique(name, broker_channel)).
 // Pure — no I/O.

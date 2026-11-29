@@ -1,4 +1,4 @@
-# Change request — WealthPlaner document set
+# Change request — WealthPlanner document set
 
 | รายการ | รายละเอียด |
 |---|---|

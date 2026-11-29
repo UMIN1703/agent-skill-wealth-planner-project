@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""สร้างรูป Rich Menu ของ WealthPlaner (ธีม Neon Dark) — 2500x1686, 6 ช่อง (3x2).
+"""สร้างรูป Rich Menu ของ WealthPlanner (ธีม Neon Dark) — 2500x1686, 6 ช่อง (3x2).
 ไอคอนวาดเองด้วย PIL (ไม่พึ่ง glyph ฟอนต์) + ข้อความไทยจากฟอนต์ macOS.
 ผลลัพธ์: richmenu.png (PNG < 1MB ตามลิมิต LINE)."""
 from PIL import Image, ImageDraw, ImageFont

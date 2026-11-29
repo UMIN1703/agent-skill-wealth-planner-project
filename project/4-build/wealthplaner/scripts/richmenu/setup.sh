@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ติดตั้ง Rich Menu ของ WealthPlaner ลง LINE OA (สร้าง object → อัปรูป → ตั้งเป็นเมนูหลัก)
+# ติดตั้ง Rich Menu ของ WealthPlanner ลง LINE OA (สร้าง object → อัปรูป → ตั้งเป็นเมนูหลัก)
 # ต้องมี: scripts/richmenu/richmenu.png (รัน make-image.py ก่อน) + LINE_CHANNEL_ACCESS_TOKEN ใน .env.local
 set -euo pipefail
 cd "$(dirname "$0")/../.."   # → wealthplaner/

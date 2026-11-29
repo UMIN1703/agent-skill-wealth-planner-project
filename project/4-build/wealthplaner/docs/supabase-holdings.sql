@@ -1,4 +1,4 @@
--- WealthPlaner — ตาราง holdings (F001/F002 persistence · CR-WPN-006)
+-- WealthPlanner — ตาราง holdings (F001/F002 persistence · CR-WPN-006)
 -- รันใน Supabase: Dashboard → SQL Editor → วาง → Run
 -- เข้าถึงผ่าน service_role (ฝั่งเซิร์ฟเวอร์) เท่านั้น — RLS เปิดและไม่มี policy ให้ anon
 -- (service_role bypass RLS ได้ · แอปกรองด้วย user_key เอง)

@@ -1,4 +1,4 @@
-# Change request — WealthPlaner · เพิ่ม OCR auto-fill ให้ F009 (Claude vision)
+# Change request — WealthPlanner · เพิ่ม OCR auto-fill ให้ F009 (Claude vision)
 
 | รายการ | รายละเอียด |
 |---|---|
@@ -61,7 +61,7 @@ F009 MVP (CR-WPN-002) เลือกไว้ว่า **"เก็บรูป
 
 **Impact** — effort: แก้ slip.ts (types+row+header) · driveSync.ensureLedger · SlipReview (2 ช่อง) · slipParse (parseChannel) · tests +3 · **ไม่มี Class B**
 
-**ของที่ยังไม่พร้อม:** ชีต "WealthPlaner Ledger" เดิมที่สร้างไว้ก่อนหน้า (2 แถวทดสอบ รูปแบบเดิม 7 คอลัมน์ ไม่มีหัว) จะ**ไม่ถูกเติมหัวย้อนหลัง** — เจ้าของต้องลบชีตเดิมทิ้ง เพื่อให้ระบบสร้างชีตใหม่พร้อมหัวคอลัมน์ + 9 คอลัมน์ในการบันทึกครั้งถัดไป
+**ของที่ยังไม่พร้อม:** ชีต "WealthPlanner Ledger" เดิมที่สร้างไว้ก่อนหน้า (2 แถวทดสอบ รูปแบบเดิม 7 คอลัมน์ ไม่มีหัว) จะ**ไม่ถูกเติมหัวย้อนหลัง** — เจ้าของต้องลบชีตเดิมทิ้ง เพื่อให้ระบบสร้างชีตใหม่พร้อมหัวคอลัมน์ + 9 คอลัมน์ในการบันทึกครั้งถัดไป
 
 ## 3. Revision history
 

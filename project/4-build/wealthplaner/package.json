@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "WealthPlaner — Personal Wealth & Asset Allocation. Next.js + Supabase (ADR-002). Business rules in src/lib are pure + tested.",
+  "description": "WealthPlanner — Personal Wealth & Asset Allocation. Next.js + Supabase (ADR-002). Business rules in src/lib are pure + tested.",
   "engines": {
     "node": ">=22"
   },

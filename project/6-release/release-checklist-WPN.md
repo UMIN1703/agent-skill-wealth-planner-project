@@ -1,4 +1,4 @@
-# รายการตรวจก่อนปล่อยของ + แผนเฝ้าดู — WealthPlaner (WPN)
+# รายการตรวจก่อนปล่อยของ + แผนเฝ้าดู — WealthPlanner (WPN)
 
 > Template นี้เป็น deliverable ของ devops-release สำหรับ G6 · เมื่อกรอกครบให้แปลงเป็นเอกสารควบคุม
 > `REL-WPN-001` ผ่าน `/doc-new REL` (document-control ลงทะเบียนในการแก้ครั้งเดียวกัน)

@@ -1,4 +1,4 @@
-# บันทึกการปล่อยของและแผนถอยกลับ — WealthPlaner · Cloudflare Pages (preview)
+# บันทึกการปล่อยของและแผนถอยกลับ — WealthPlanner · Cloudflare Pages (preview)
 
 | รายการ | รายละเอียด |
 |---|---|

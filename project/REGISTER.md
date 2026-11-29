@@ -1,4 +1,4 @@
-# ทะเบียนเอกสารควบคุม — WealthPlaner
+# ทะเบียนเอกสารควบคุม — WealthPlanner
 
 | รายการ | รายละเอียด |
 |---|---|
@@ -15,9 +15,9 @@
 
 | รหัสเอกสาร | ชื่อเอกสาร | ฉบับแก้ไข | สถานะ | ปรับปรุงล่าสุด |
 |---|---|---|---|---|
-| PRD-WPN-001 | WealthPlaner — ระบบจัดการ Personal Wealth และ Asset Allocation | 00 | ร่าง | 2026-08-22 |
-| REQ-WPN-001 | ข้อกำหนดความต้องการและเกณฑ์การยอมรับ — WealthPlaner | 00 | ร่าง | 2026-11-07 |
-| SRS-WPN-001 | System Requirements and Design Specification — WealthPlaner | 00 | ร่าง | 2026-08-29 |
+| PRD-WPN-001 | WealthPlanner — ระบบจัดการ Personal Wealth และ Asset Allocation | 00 | ร่าง | 2026-08-22 |
+| REQ-WPN-001 | ข้อกำหนดความต้องการและเกณฑ์การยอมรับ — WealthPlanner | 00 | ร่าง | 2026-11-07 |
+| SRS-WPN-001 | System Requirements and Design Specification — WealthPlanner | 00 | ร่าง | 2026-08-29 |
 | CR-WPN-001 | Change request — data_location ไฮบริด + auth | 00 | อนุมัติแล้ว | 2026-08-29 |
 | CR-WPN-002 | Change request — เพิ่มฟีเจอร์ F009 Slip-to-Ledger (LINE → เว็บ → Drive) | 00 | อนุมัติแล้ว | 2026-11-07 |
 | CR-WPN-003 | Change request — เพิ่ม OCR auto-fill ให้ F009 (Tesseract.js) + Drive→R2 ลิงก์ + หัว/คอลัมน์ชีต | 00 | อนุมัติแล้ว | 2026-11-18 |
@@ -36,9 +36,9 @@
 | CR-WPN-016 | Change request — rebalance อ่านพอร์ตจริง + ฟิลด์ symbol/ticker ต่อรายการ (ปิด 2 MAJOR จาก RVW-003/QAR-004) | 00 | อนุมัติแล้ว | 2026-11-24 |
 | CR-WPN-017 | Change request — หน้าข้อกำหนดการใช้งาน (/terms) + ลิงก์จาก login | 00 | อนุมัติแล้ว | 2026-11-24 |
 | CR-WPN-018 | Change request — LINE OA เป็นผู้ช่วย (สรุปพอร์ต text/Flex + เชื่อมบัญชี OA + ข้อสังเกต + แจ้งเตือน push) | 01 | อนุมัติแล้ว | 2026-11-28 |
-| TST-WPN-001 | Test cases + traceability matrix — WealthPlaner | 00 | ร่าง | 2026-08-29 |
-| DSN-WPN-001 | ระบบออกแบบและข้อกำหนดหน้าจอ (Neon Dark) — WealthPlaner | 00 | ร่าง | 2026-08-31 |
-| QAR-WPN-001 | รายงานการประกันคุณภาพ (F001–F006) — WealthPlaner | 00 | ร่าง | 2026-09-19 |
+| TST-WPN-001 | Test cases + traceability matrix — WealthPlanner | 00 | ร่าง | 2026-08-29 |
+| DSN-WPN-001 | ระบบออกแบบและข้อกำหนดหน้าจอ (Neon Dark) — WealthPlanner | 00 | ร่าง | 2026-08-31 |
+| QAR-WPN-001 | รายงานการประกันคุณภาพ (F001–F006) — WealthPlanner | 00 | ร่าง | 2026-09-19 |
 | RVW-WPN-001 | รายงานผลการทบทวนโค้ด — รอบ IA restructure (CR-WPN-009) | 00 | อนุมัติแล้ว | 2026-11-21 |
 | QAR-WPN-002 | รายงานการประกันคุณภาพ — รอบ IA restructure (CR-WPN-009) | 01 | อนุมัติแล้ว | 2026-11-21 |
 | RVW-WPN-002 | รายงานผลการทบทวนโค้ด — รอบกราฟการเติบโต + rebrand (CR-WPN-011) | 00 | อนุมัติแล้ว | 2026-11-24 |
@@ -137,3 +137,4 @@ skill `document-control`
 | 2026-11-28 | REL-WPN-001 | แก้ไข (rev 06) | ปล่อย CR-016/017/018 ขึ้น prod: rebalance พอร์ตจริง+ticker, /terms, LINE OA ผู้ช่วย · **GO** (RVW-004 + QAR-005) · Class B: holdings.symbol(รัน) + KV oa:* + CRON_SECRET(ตั้งแล้ว) + rich menu 3 ช่อง · rollback-safe · MAJOR ค้าง = LINE ราคาไม่สด |
 | 2026-11-29 | — (QA/a11y) | รัน + แก้ | หมวด D: ตั้ง Playwright + @axe-core → สแกน WCAG 2.2 AA 7 หน้าสาธารณะ/เดโม (/login,/privacy,/terms,/,/assets,/activity,/rebalance) · เจอ 1 serious = color-contrast ป้าย nav active (#564CF8 บน #181330 = 3.22) → แก้เป็น --brand-light #A78BFA (6.5:1) · re-run **7/7 ผ่าน 0 serious** · ปิด gap "ยังไม่รัน axe" จาก QAR-005 + browsers TBD ใน project.yml · script `npm run test:a11y` · commit —— |
 | 2026-11-29 | — (QA/a11y) | ขยาย | หมวด D ต่อ: ขยาย axe ครอบฟอร์ม /add + /import (9 หน้า · ผ่านหมด 0 serious) · เพิ่ม a11y ให้กราฟการเติบโต (aria-label แนวโน้ม% + <desc> เชิงคุณภาพ ไม่เผย ฿ เคารพ privacy) · visual-regression + axe หน้า login-gated = เลื่อน (baseline เปราะผูก env / ต้อง OAuth) · deploy b5438a90 |
+| 2026-11-29 | — (cosmetic) | กวาดชื่อ | หมวด F: กวาด "WealthPlaner"→"WealthPlanner" (W ใหญ่) ทั่วเอกสาร+คอมเมนต์โค้ด (54 ไฟล์) — cosmetic/spelling ไม่ใช่ substantive (ไม่ bump rev เอกสาร) · โดเมน `wealthplaner.pages.dev` + ชื่อโปรเจกต์ Cloudflare/npm `wealthplaner` (lowercase) คงไว้ · tsc สะอาด, 63 เทส · branch strategy: prod ผูก Cloudflare production branch = feature/F008-login-sso (ตั้งใจ · main เก็บเฉพาะ GitHub Actions workflow) — ไม่ restructure (เสี่ยง/ไม่คุ้ม) |

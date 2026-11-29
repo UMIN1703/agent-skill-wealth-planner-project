@@ -1,4 +1,4 @@
-# Change request — WealthPlaner · แก้ไข/ลบสินทรัพย์ + สลิปไม่พึ่ง Google + ส่งออกรายงาน Sheet + หน้าสินทรัพย์ accordion
+# Change request — WealthPlanner · แก้ไข/ลบสินทรัพย์ + สลิปไม่พึ่ง Google + ส่งออกรายงาน Sheet + หน้าสินทรัพย์ accordion
 
 | รายการ | รายละเอียด |
 |---|---|
@@ -51,7 +51,7 @@ PATCH/DELETE `/api/holdings` (เจ้าของเท่านั้น ก�
 `/slips` เอา gate "ต้องเชื่อม Google" ออก · ล็อกอิน LINE อย่างเดียวส่งสลิป→เข้าพอร์ตได้เลย
 
 ### CR-24 · ส่งออกรายงาน Google Sheet
-ปุ่มที่หน้าสินทรัพย์ → `/api/export/sheet` → เขียนชีต "WealthPlaner Report" (refresh) 2 แท็บ:
+ปุ่มที่หน้าสินทรัพย์ → `/api/export/sheet` → เขียนชีต "WealthPlanner Report" (refresh) 2 แท็บ:
 **สรุป** (ภาพรวม + ตามหมวด + ตามเดือน) · **รายการ** (log แบน มีคอลัมน์ เดือน ไว้ pivot) ·
 `sheetExport.ts` (pure builders + Sheets API) · ต้องมี Google token เฉพาะตอน export (login Google หรือ account-link) → ไม่มี = ชวนเชื่อม
 

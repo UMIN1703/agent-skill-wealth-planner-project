@@ -1,4 +1,4 @@
-// WealthPlaner — rebalance gap (F006)
+// WealthPlanner — rebalance gap (F006)
 // Compares current allocation (from portfolio.ts) against user targets and
 // reports the gap per asset class. Gate: targets must sum to 100% (BR-06).
 // Pure — no I/O.

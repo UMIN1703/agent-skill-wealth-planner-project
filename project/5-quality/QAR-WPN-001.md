@@ -1,4 +1,4 @@
-# Quality Assurance — WealthPlaner build round (F001–F006)
+# Quality Assurance — WealthPlanner build round (F001–F006)
 
 | รายการ | รายละเอียด |
 |---|---|

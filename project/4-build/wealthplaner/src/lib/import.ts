@@ -1,4 +1,4 @@
-// WealthPlaner — import assets from a spreadsheet (F005)
+// WealthPlanner — import assets from a spreadsheet (F005)
 // Takes already-parsed rows (header + string cells) — the xlsx/CSV parsing layer
 // lives in the app; this validates + maps to AssetDraft and reports bad rows.
 // Policy (F005 AC-E01): report which row/column is wrong; never import partially

@@ -1,4 +1,4 @@
-# Change request — WealthPlaner · LINE ตอบ 2 จังหวะ (สรุปยอด + ปุ่มดูพอร์ต/ดูชีต)
+# Change request — WealthPlanner · LINE ตอบ 2 จังหวะ (สรุปยอด + ปุ่มดูพอร์ต/ดูชีต)
 
 | รายการ | รายละเอียด |
 |---|---|

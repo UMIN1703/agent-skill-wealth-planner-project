@@ -1,4 +1,4 @@
-# WealthPlaner — System Requirements and Design Specification
+# WealthPlanner — System Requirements and Design Specification
 
 | รายการ | รายละเอียด |
 |---|---|
@@ -156,7 +156,7 @@ Web responsive (client) → API/บริการ backend → ที่เก�
 |---|---|---|
 | ADR-001 | ที่เก็บข้อมูล = **Option C ไฮบริด** (ฐานข้อมูลเฉพาะ + Google Sheet import) | **Accepted** 2026-08-22 (CR-WPN-001) |
 
-#### ADR-001 — ที่เก็บข้อมูลของ WealthPlaner
+#### ADR-001 — ที่เก็บข้อมูลของ WealthPlanner
 
 **Context:** เจ้าของระบุ "เก็บบน Google Sheet/Drive" (ต่อยอดจากของเดิม) แต่ NFR-01 (2 วิ), NFR-03 (สิทธิ์เฉพาะเจ้าของ), การอัปเดตราคาทุก 15 นาที และการบังคับ constraint ต้องการที่เก็บที่ทำสิ่งเหล่านี้ได้
 
