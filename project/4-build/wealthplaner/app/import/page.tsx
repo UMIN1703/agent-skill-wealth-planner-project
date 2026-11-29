@@ -47,7 +47,7 @@ export default function ImportPage() {
         </div>
         <div className="btnrow">
           <button type="button" className="btn-ghost" disabled={sheetBusy || sheetUrl.trim() === ''} onClick={() => callSheet(false)}>
-            {sheetBusy && !preview ? 'กำลังอ่าน…' : 'ดูตัวอย่าง'}
+            {sheetBusy && !preview ? 'กำลังอ่าน…' : 'ตรวจสอบข้อมูล'}
           </button>
           <button type="button" className="btn-primary" disabled={sheetBusy || !preview || preview.count === 0} onClick={() => callSheet(true)}>
             <FileUp size={18} /> ยืนยันนำเข้า{preview ? ` (${preview.count})` : ''}
