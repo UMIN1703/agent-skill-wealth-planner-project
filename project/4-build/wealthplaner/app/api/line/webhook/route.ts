@@ -9,6 +9,7 @@ import { stageSlip, stagingConfigured } from '@/lib/slipStore.ts';
 import { downloadLineContent, replyLineText, replyLineButtons, replyLineFlex } from '@/lib/lineApi.ts';
 import { signClaim } from '@/lib/claim.ts';
 import { listHoldings, getPrefs } from '@/lib/supabase.ts';
+import { applyLivePrices } from '@/lib/portfolioData.ts';
 import { targetsForRisk } from '@/lib/portfolio.ts';
 import { buildPortfolioFlex, buildPortfolioSummaryText, isSummaryRequest } from '@/lib/lineSummary.ts';
 import { getOaLink } from '@/lib/oaLink.ts';
@@ -86,9 +87,10 @@ export async function POST(req: Request): Promise<Response> {
           // messaging userId ≠ login userId → resolve ผ่าน oaLink (เชื่อมครั้งเดียว · Batch 5.1b)
           const linked = await getOaLink(userId);
           const key = linked ?? `line:${userId}`;
-          const assets = await listHoldings(key);
-          if (assets && assets.length > 0) {
-            // สรุป (Flex card) + ข้อสังเกต rule-based (เทียบเป้าที่บันทึก/ตามความเสี่ยง · Batch 5.3/5.4)
+          const raw = await listHoldings(key);
+          if (raw && raw.length > 0) {
+            // เติมราคาสด (ให้ P&L ตรงกับเว็บ · CR-WPN-016) + สรุป Flex + ข้อสังเกต (Batch 5.3/5.4)
+            const { assets } = await applyLivePrices(raw);
             const prefs = await getPrefs(key);
             const targets = prefs?.targets ?? Object.fromEntries(targetsForRisk(prefs?.risk?.level).map((t) => [t.category, t.percent]));
             try {

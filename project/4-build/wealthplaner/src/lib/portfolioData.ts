@@ -20,8 +20,9 @@ function tickerFromName(name: string): string | null {
 const cryptoSymOf = (a: DisplayAsset) => (a.symbol?.trim().toUpperCase() || cryptoSymbolFromName(a.name));
 const stockSymOf = (a: DisplayAsset) => (a.symbol?.trim().toUpperCase() || tickerFromName(a.name));
 
-/** เติมราคา/เรตสดลงในรายการ (ไม่แก้ต้นทุน) — ล้มเหลว/ไม่มี key → คงราคาที่กรอกเอง */
-async function applyLivePrices(assets: DisplayAsset[]): Promise<{ assets: DisplayAsset[]; usdThb: number | null }> {
+/** เติมราคา/เรตสดลงในรายการ (ไม่แก้ต้นทุน) — ล้มเหลว/ไม่มี key → คงราคาที่กรอกเอง
+ *  export ให้ LINE webhook/cron ใช้ด้วย (ให้ LINE แสดง P&L สดเหมือนเว็บ · CR-WPN-016 backlog) */
+export async function applyLivePrices(assets: DisplayAsset[]): Promise<{ assets: DisplayAsset[]; usdThb: number | null }> {
   const cryptoSyms = assets.filter(isCrypto).map(cryptoSymOf).filter((s): s is string => !!s);
   const stockSyms = assets.filter(isForeignStock).map(stockSymOf).filter((s): s is string => !!s);
 

@@ -6,6 +6,7 @@
 //     risk      (ทุก 1 ปี)       → ชวนทำแบบประเมินความเสี่ยงใหม่
 import { getVar } from '@/lib/cfEnv.ts';
 import { listHoldings, getPrefs } from '@/lib/supabase.ts';
+import { applyLivePrices } from '@/lib/portfolioData.ts';
 import { targetsForRisk } from '@/lib/portfolio.ts';
 import { buildPortfolioFlex } from '@/lib/lineSummary.ts';
 import { listOaLinks } from '@/lib/oaLink.ts';
@@ -41,14 +42,15 @@ async function handle(req: Request): Promise<Response> {
         continue;
       }
 
-      const assets = await listHoldings(key);
-      if (!assets || assets.length === 0) { skipped++; continue; } // พอร์ตว่าง → ไม่กวน
+      const raw = await listHoldings(key);
+      if (!raw || raw.length === 0) { skipped++; continue; } // พอร์ตว่าง → ไม่กวน
 
       if (type === 'rebalance') {
         await pushLineButtons(token, uid,
           '⚖️ ครบรอบ 6 เดือน — ถึงเวลาตรวจสัดส่วนพอร์ตและปรับสมดุล (rebalance)',
           [{ label: '⚖️ ปรับพอร์ต', uri: `${base}/rebalance` }, { label: '📊 ดูพอร์ต', uri: `${base}/` }]);
-      } else { // monthly → การ์ดสรุป + ชวนอัปเดต
+      } else { // monthly → การ์ดสรุป (ราคาสด) + ชวนอัปเดต
+        const { assets } = await applyLivePrices(raw);
         const prefs = await getPrefs(key);
         const targets = prefs?.targets ?? Object.fromEntries(targetsForRisk(prefs?.risk?.level).map((t) => [t.category, t.percent]));
         const flex = buildPortfolioFlex(assets, targets, base);

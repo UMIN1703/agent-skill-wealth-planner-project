@@ -18,7 +18,7 @@ export async function POST(req: Request): Promise<Response> {
 
   let payload: {
     id?: string; draft?: SlipDraft; claim?: string;
-    portfolio?: { name: string; quantity: number; currentPrice?: number | null };
+    portfolio?: { name: string; quantity: number; currentPrice?: number | null; symbol?: string };
   };
   try { payload = (await req.json()) as typeof payload; } catch { return new Response('bad request', { status: 400 }); }
   if (!payload.draft) return Response.json({ ok: false, reason: 'ข้อมูลไม่ครบ (draft)' }, { status: 400 });
@@ -45,6 +45,7 @@ export async function POST(req: Request): Promise<Response> {
     category: '', taxBucket: '',
     brokerChannel: (payload.draft.channel ?? '').trim() || 'manual',
     note: (payload.draft.note ?? '').trim(),
+    symbol: (p.symbol ?? '').trim(),
   };
   const v = validateAssetDraft(assetDraft);
   if (!v.ok) return Response.json({ ok: false, errors: v.errors }, { status: 422 });

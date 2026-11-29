@@ -28,6 +28,14 @@ export default function RiskForm({ initial }: { initial?: RiskResult | null }) {
     return () => window.removeEventListener('beforeunload', h);
   }, []);
 
+  // modal: ปิดด้วย Esc (a11y)
+  useEffect(() => {
+    if (!leaveOpen) return;
+    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') setLeaveOpen(false); };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [leaveOpen]);
+
   function goBack() {
     if (dirty) setLeaveOpen(true);
     else router.push('/profile');
@@ -118,7 +126,7 @@ export default function RiskForm({ initial }: { initial?: RiskResult | null }) {
               คุณทำแบบประเมินค้างไว้ ({answered}/{RISK_QUESTIONS.length} ข้อ) · ออกโดยไม่บันทึกใช่ไหม?
             </p>
             <div style={{ display: 'flex', gap: 10 }}>
-              <button type="button" className="btn-ghost" style={{ flex: 1, justifyContent: 'center' }} onClick={() => setLeaveOpen(false)}>
+              <button type="button" className="btn-ghost" style={{ flex: 1, justifyContent: 'center' }} onClick={() => setLeaveOpen(false)} autoFocus>
                 อยู่ต่อ
               </button>
               <button type="button" className="btn-primary" style={{ flex: 1, justifyContent: 'center', background: 'var(--loss)', borderColor: 'var(--loss)' }}
