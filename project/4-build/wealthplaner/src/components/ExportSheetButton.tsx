@@ -3,7 +3,7 @@
 // ปุ่มส่งออกรายงานพอร์ตเป็น Google Sheet (CR-WPN-010) — หน้าสินทรัพย์
 // กด → เช็กว่าเชื่อม Google/Drive ไว้มั้ย (API คืน needLink) → ไม่เชื่อม = เปิด modal ยืนยันเชื่อม
 // สำเร็จ = โชว์ลิงก์ให้กดเอง (ไม่เปิดแท็บอัตโนมัติ เลี่ยง popup blocker)
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { FileSpreadsheet, Loader2, ExternalLink, X, FolderOpen } from 'lucide-react';
 
 export default function ExportSheetButton() {
@@ -12,6 +12,32 @@ export default function ExportSheetButton() {
   const [err, setErr] = useState<string | null>(null);
   const [reauth, setReauth] = useState(false);
   const [askConnect, setAskConnect] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
+
+  // modal: Esc ปิด + focus-trap + คืน focus ให้ตัวที่เปิดตอนปิด (WCAG 2.1.2/2.4.3)
+  useEffect(() => {
+    if (!askConnect) return;
+    restoreFocusRef.current = document.activeElement as HTMLElement | null;
+    const focusables = () => Array.from(
+      dialogRef.current?.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])') ?? [],
+    ).filter((el) => !el.hasAttribute('disabled'));
+    focusables()[0]?.focus(); // โฟกัสปุ่มแรกเมื่อเปิด
+    const h = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setAskConnect(false); return; }
+      if (e.key !== 'Tab') return;
+      const f = focusables();
+      if (f.length === 0) return;
+      const first = f[0], last = f[f.length - 1], active = document.activeElement as HTMLElement;
+      if (e.shiftKey && (active === first || !dialogRef.current?.contains(active))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (active === last || !dialogRef.current?.contains(active))) { e.preventDefault(); first.focus(); }
+    };
+    window.addEventListener('keydown', h);
+    return () => {
+      window.removeEventListener('keydown', h);
+      restoreFocusRef.current?.focus?.();
+    };
+  }, [askConnect]);
 
   async function run() {
     if (busy) return;
@@ -39,7 +65,7 @@ export default function ExportSheetButton() {
         <div role="dialog" aria-modal="true" aria-label="เชื่อมบัญชี Google Drive"
           onClick={() => setAskConnect(false)}
           style={{ position: 'fixed', inset: 0, zIndex: 70, background: 'rgba(0,0,0,.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-          <div onClick={(e) => e.stopPropagation()} style={{
+          <div ref={dialogRef} onClick={(e) => e.stopPropagation()} style={{
             width: '100%', maxWidth: 360, background: 'var(--surface)', border: '1px solid var(--border)',
             borderRadius: 18, padding: 22, boxShadow: '0 20px 50px rgba(0,0,0,.5)', textAlign: 'left',
           }}>
