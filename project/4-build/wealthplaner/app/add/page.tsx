@@ -70,7 +70,8 @@ function AddAssetInner() {
   const [added, setAdded] = useState<DisplayAsset[]>([]); // รายการที่เพิ่มในเซสชันนี้ (optimistic)
   const [saveNote, setSaveNote] = useState<{ kind: 'ok' | 'warn' | 'error'; text: string } | null>(null);
 
-  const isCash = draft.type === 'cash'; // เงินสด: ใส่แค่จำนวนเงิน + สกุลเงิน (ไม่มีหน่วย · FX ราคากลาง)
+  // เงินสด + เงินสำรองฉุกเฉิน: ใส่แค่จำนวนเงิน + สกุลเงิน (ไม่มีหน่วย · FX ราคากลาง)
+  const isCashLike = draft.type === 'cash' || draft.category === 'emergency';
   const errFor = (f: keyof AssetDraft) => errors.find((e) => e.field === f)?.message;
 
   const set = <K extends keyof AssetDraft>(field: K, value: AssetDraft[K]) => {
@@ -123,7 +124,7 @@ function AddAssetInner() {
     e.preventDefault();
 
     // เงินสด → ไม่มีหน่วย: quantity=1, costPrice=จำนวนเงิน (ที่กรอก), broker='cash', ไม่มี ticker/ราคาปัจจุบัน
-    const effective: AssetDraft = isCash
+    const effective: AssetDraft = isCashLike
       ? { ...draft, quantity: 1, currentPrice: null, symbol: '', brokerChannel: draft.brokerChannel || 'cash' }
       : draft;
 
@@ -174,7 +175,7 @@ function AddAssetInner() {
           />
         </Field>
 
-        {!isCash && (
+        {!isCashLike && (
           <Field id="f-symbol" label="สัญลักษณ์ / Ticker (ไม่บังคับ)">
             <input
               id="f-symbol" type="text" className="input" placeholder="เช่น BTC, NVDA — ใช้ดึงราคาสดอัตโนมัติ"
@@ -197,7 +198,7 @@ function AddAssetInner() {
           </select>
         </Field>
 
-        {isCash ? (
+        {isCashLike ? (
           <div className="row2">
             <Field id="f-cost" label="จำนวนเงิน" error={errFor('costPrice')}>
               <input
@@ -230,7 +231,7 @@ function AddAssetInner() {
             </Field>
           </div>
         )}
-        {isCash && <p className="note-muted" style={{ margin: '-4px 0 0' }}>เงินสดไม่ต้องระบุหน่วย · อัตราแลกเปลี่ยนดึงจากราคากลางอัตโนมัติ (THB = ไม่แปลง)</p>}
+        {isCashLike && <p className="note-muted" style={{ margin: '-4px 0 0' }}>เงินสดไม่ต้องระบุหน่วย · อัตราแลกเปลี่ยนดึงจากราคากลางอัตโนมัติ (THB = ไม่แปลง)</p>}
 
         <div className="row2">
           <Field id="f-cat" label="หมวด (ไม่บังคับ)">
@@ -251,7 +252,7 @@ function AddAssetInner() {
           </Field>
         </div>
 
-        {!isCash && (
+        {!isCashLike && (
           <Field id="f-cur" label="ราคาปัจจุบัน (บาท/หน่วย) — ไม่บังคับ" error={errFor('currentPrice')}>
             <input
               id="f-cur" type="number" inputMode="decimal" step="any" className="input num" placeholder="เว้นว่าง = ใช้ราคาต้นทุน"
@@ -261,7 +262,7 @@ function AddAssetInner() {
           </Field>
         )}
 
-        {!isCash && (
+        {!isCashLike && (
           <Field id="f-broker" label="Broker channel (บังคับ)" error={errFor('brokerChannel')}>
             <select
               id="f-broker" className="input"

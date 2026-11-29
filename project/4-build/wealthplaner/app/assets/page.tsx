@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { ArrowDownToLine } from 'lucide-react';
 import { summarizePortfolio, marketValueTHB } from '@/lib/portfolio.ts';
-import { ASSET_TYPE_LABELS } from '@/lib/asset.ts';
+import { ASSET_TYPE_LABELS, ASSET_CATEGORY_LABELS } from '@/lib/asset.ts';
 import { computeIncomePercent } from '@/lib/finance.ts';
 import AssetList, { type AssetRowData } from '@/components/AssetList.tsx';
 import ExportSheetButton from '@/components/ExportSheetButton.tsx';
@@ -20,7 +20,7 @@ export default async function AssetsPage() {
     id: a.id, name: a.name, broker: a.brokerChannel, group: a.category ?? a.type,
     quantity: a.quantity, costPrice: a.costPrice, currentPrice: a.marketPrice, note: a.note, symbol: a.symbol,
     valueTHB: marketValueTHB(a), pct: computeIncomePercent(a), stale: a.updatedMin > 15, priceLive: a.priceLive,
-    isCash: a.type === ASSET_TYPE_LABELS.cash, currency: a.currency,
+    isCashLike: a.type === ASSET_TYPE_LABELS.cash || a.category === ASSET_CATEGORY_LABELS.emergency, currency: a.currency,
   }));
 
   return (

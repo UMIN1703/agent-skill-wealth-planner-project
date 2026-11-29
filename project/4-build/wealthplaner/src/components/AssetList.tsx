@@ -13,7 +13,7 @@ export type AssetRowData = {
   id?: string; name: string; broker: string; group: string;
   quantity: number; costPrice: number; currentPrice: number | null; note?: string; symbol?: string;
   valueTHB: number; pct: number | null; stale: boolean; priceLive?: boolean;
-  isCash?: boolean; currency?: string;
+  isCashLike?: boolean; currency?: string;
 };
 
 const CURRENCIES = ['THB', 'USD', 'EUR', 'JPY', 'GBP', 'CNY', 'SGD'];
@@ -53,7 +53,7 @@ function EditForm({ row, onCancel, onSaved }: { row: AssetRowData; onCancel: () 
   const [currency, setCurrency] = useState(row.currency ?? 'THB');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const isCash = !!row.isCash; // เงินสด: แก้แค่จำนวนเงิน + สกุลเงิน (ไม่มีหน่วย · FX ราคากลาง)
+  const isCashLike = !!row.isCashLike; // เงินสด: แก้แค่จำนวนเงิน + สกุลเงิน (ไม่มีหน่วย · FX ราคากลาง)
 
   async function send(method: 'PATCH' | 'DELETE', body: unknown) {
     setBusy(true); setErr(null);
@@ -68,7 +68,7 @@ function EditForm({ row, onCancel, onSaved }: { row: AssetRowData; onCancel: () 
 
   const save = () => send('PATCH', {
     id: row.id,
-    patch: isCash
+    patch: isCashLike
       ? { name: name.trim(), quantity: 1, costPrice: Number(cost), currency, note: note.trim() }
       : {
           name: name.trim(), brokerChannel: broker.trim(),
@@ -82,7 +82,7 @@ function EditForm({ row, onCancel, onSaved }: { row: AssetRowData; onCancel: () 
     <div style={{ padding: '12px 2px', borderBottom: '1px solid var(--border)' }}>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
         <Field label="ชื่อ"><input className="input" value={name} onChange={(e) => setName(e.target.value)} /></Field>
-        {isCash ? (
+        {isCashLike ? (
           <>
             <Field label="จำนวนเงิน"><input className="input num" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} /></Field>
             <Field label="สกุลเงิน">
@@ -103,7 +103,7 @@ function EditForm({ row, onCancel, onSaved }: { row: AssetRowData; onCancel: () 
           </>
         )}
       </div>
-      {isCash && <p className="note-muted" style={{ margin: '8px 2px 0' }}>เงินสดไม่ต้องระบุหน่วย · อัตราแลกเปลี่ยนดึงจากราคากลางอัตโนมัติ</p>}
+      {isCashLike && <p className="note-muted" style={{ margin: '8px 2px 0' }}>เงินสดไม่ต้องระบุหน่วย · อัตราแลกเปลี่ยนดึงจากราคากลางอัตโนมัติ</p>}
       {err && <p className="note" style={{ color: 'var(--loss)', margin: '8px 2px 0' }}>{err}</p>}
       <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
         <button type="button" className="btn-primary" disabled={busy} onClick={save} style={{ width: 'auto', padding: '8px 16px' }}>
