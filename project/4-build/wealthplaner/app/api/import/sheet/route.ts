@@ -29,8 +29,17 @@ export async function POST(req: Request): Promise<Response> {
   try {
     values = await readSheetValues(token, ref.id, ref.gid);
   } catch (e) {
-    console.error('[import/sheet] read error:', String(e));
-    return Response.json({ ok: false, reason: 'อ่านชีตไม่สำเร็จ — ตรวจสิทธิ์เข้าถึง/ลิงก์' }, { status: 502 });
+    const msg = String(e);
+    console.error('[import/sheet] read error:', msg);
+    // 401 = Google token หมดอายุ/ไม่ valid → ให้ผู้ใช้ login Google ใหม่ (token สดมีอายุ ~1 ชม.)
+    if (msg.includes('Sheets API 401')) {
+      return Response.json({ ok: false, reason: 'สิทธิ์ Google หมดอายุ — ออกจากระบบแล้วเข้าสู่ระบบด้วย Google ใหม่ จึงนำเข้าได้', needReauth: true }, { status: 401 });
+    }
+    // 403 = token ใช้ได้แต่ไม่มีสิทธิ์เข้าถึงชีตนี้
+    if (msg.includes('Sheets API 403')) {
+      return Response.json({ ok: false, reason: 'ไม่มีสิทธิ์เข้าถึงชีตนี้ — ตรวจว่าแชร์ชีตให้บัญชี Google ที่ล็อกอินอยู่' }, { status: 403 });
+    }
+    return Response.json({ ok: false, reason: 'อ่านชีตไม่สำเร็จ — ตรวจลิงก์/สิทธิ์เข้าถึงชีต' }, { status: 502 });
   }
   if (values.length < 2) return Response.json({ ok: false, reason: 'ชีตว่างหรือไม่มีข้อมูล' }, { status: 422 });
 

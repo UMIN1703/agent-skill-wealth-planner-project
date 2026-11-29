@@ -113,7 +113,7 @@ test('slip→portfolio draft: ขาด name/type/quantity ต้องถูก
 
 test('slip→portfolio draft: กรอก name+type+quantity (brokerChannel=manual) → ผ่าน', () => {
   const ok: AssetDraft = {
-    name: 'NVDA', type: 'global_stock', quantity: 3, costPrice: 1000, currentPrice: null,
+    name: 'NVDA', type: 'foreign_stock', quantity: 3, costPrice: 1000, currentPrice: null,
     category: '', taxBucket: '', brokerChannel: 'manual', note: 'from slip',
   };
   assert.equal(validateAssetDraft(ok).ok, true);

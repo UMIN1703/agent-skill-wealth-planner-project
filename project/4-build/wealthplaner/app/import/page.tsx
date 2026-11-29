@@ -34,7 +34,7 @@ export default function ImportPage() {
   const [sheetUrl, setSheetUrl] = useState('');
   const [sheetBusy, setSheetBusy] = useState(false);
   const [preview, setPreview] = useState<SheetPreview | null>(null);
-  const [sheetMsg, setSheetMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+  const [sheetMsg, setSheetMsg] = useState<{ kind: 'ok' | 'error'; text: string; reauth?: boolean } | null>(null);
 
   function run() {
     const { header, rows } = parseCsv(text);
@@ -49,8 +49,8 @@ export default function ImportPage() {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: sheetUrl, commit }),
       });
-      const d = (await r.json()) as { ok: boolean; preview?: boolean; reason?: string } & Partial<SheetPreview> & { inserted?: number };
-      if (!d.ok) { setPreview(null); setSheetMsg({ kind: 'error', text: d.reason ?? 'นำเข้าไม่สำเร็จ' }); }
+      const d = (await r.json()) as { ok: boolean; preview?: boolean; reason?: string; needReauth?: boolean } & Partial<SheetPreview> & { inserted?: number };
+      if (!d.ok) { setPreview(null); setSheetMsg({ kind: 'error', text: d.reason ?? 'นำเข้าไม่สำเร็จ', reauth: d.needReauth }); }
       else if (d.preview) { setPreview({ count: d.count ?? 0, errorCount: d.errorCount ?? 0, errors: d.errors ?? [], sample: d.sample ?? [] }); setSheetMsg({ kind: 'ok', text: `พบ ${d.count ?? 0} รายการพร้อมนำเข้า${d.errorCount ? ` · ข้าม ${d.errorCount} แถว` : ''}` }); }
       else { setPreview(null); setSheetMsg({ kind: 'ok', text: `นำเข้าสำเร็จ ${d.inserted ?? 0} รายการ${d.errorCount ? ` · ข้าม ${d.errorCount}` : ''} — ดูที่หน้าพอร์ต` }); }
     } catch { setSheetMsg({ kind: 'error', text: 'เครือข่ายขัดข้อง ลองใหม่' }); }
@@ -81,7 +81,14 @@ export default function ImportPage() {
           </button>
         </div>
         {sheetMsg && (
-          <div className={'notice ' + (sheetMsg.kind === 'error' ? 'error' : 'warn')} role="status">{sheetMsg.text}</div>
+          <div className={'notice ' + (sheetMsg.kind === 'error' ? 'error' : 'warn')} role="status">
+            {sheetMsg.text}
+            {sheetMsg.reauth && (
+              <a href="/login?callbackUrl=/import" className="btn-primary" style={{ display: 'inline-flex', width: 'auto', padding: '7px 14px', marginTop: 8 }}>
+                เข้าสู่ระบบ Google ใหม่
+              </a>
+            )}
+          </div>
         )}
         {preview && (preview.sample.length > 0 || preview.errors.length > 0) && (
           <div className="err-block">
