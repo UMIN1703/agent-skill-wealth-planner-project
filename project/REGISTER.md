@@ -48,7 +48,9 @@
 | QAR-WPN-004 | รายงานการประกันคุณภาพ — รอบ CR-010/012/013/014/015 | 00 | อนุมัติแล้ว | 2026-11-24 |
 | RVW-WPN-004 | รายงานผลการทบทวนโค้ด — รอบ CR-016/017/018 | 00 | อนุมัติแล้ว | 2026-11-28 |
 | QAR-WPN-005 | รายงานการประกันคุณภาพ — รอบ CR-016/017/018 | 00 | อนุมัติแล้ว | 2026-11-28 |
-| REL-WPN-001 | บันทึกการปล่อยของและแผนถอยกลับ — Cloudflare Pages (production) | 06 | อนุมัติแล้ว | 2026-11-28 |
+| RVW-WPN-005 | รายงานผลการทบทวนโค้ด — รอบ CR-019 + polish C/D/F | 00 | อนุมัติแล้ว | 2026-11-29 |
+| QAR-WPN-006 | รายงานการประกันคุณภาพ — รอบ CR-019 + polish C/D/F | 00 | อนุมัติแล้ว | 2026-11-29 |
+| REL-WPN-001 | บันทึกการปล่อยของและแผนถอยกลับ — Cloudflare Pages (production) | 07 | อนุมัติแล้ว | 2026-11-29 |
 
 สถานะที่ใช้ได้ — `ร่าง` · `รอทบทวน` · `อนุมัติแล้ว` · `ยกเลิก`
 
@@ -141,3 +143,6 @@ skill `document-control`
 | 2026-11-29 | — (cosmetic) | กวาดชื่อ | หมวด F: กวาด "WealthPlaner"→"WealthPlanner" (W ใหญ่) ทั่วเอกสาร+คอมเมนต์โค้ด (54 ไฟล์) — cosmetic/spelling ไม่ใช่ substantive (ไม่ bump rev เอกสาร) · โดเมน `wealthplaner.pages.dev` + ชื่อโปรเจกต์ Cloudflare/npm `wealthplaner` (lowercase) คงไว้ · tsc สะอาด, 63 เทส · branch strategy: prod ผูก Cloudflare production branch = feature/F008-login-sso (ตั้งใจ · main เก็บเฉพาะ GitHub Actions workflow) — ไม่ restructure (เสี่ยง/ไม่คุ้ม) |
 | 2026-11-29 | CR-WPN-019 | สร้าง+อนุมัติ | Batch 5.6: บอทคุยอิสระใน LINE — lineBot.ts askPortfolioBot (Anthropic Messages API, raw HTTP edge, claude-opus-4-8 default) ตอบจากพอร์ตจริง (ราคาสด) · key-gated ANTHROPIC_API_KEY (ไม่ตั้ง=help เดิม) · system prompt กันคำแนะนำซื้อ/ขาย + disclaimer ทุกคำตอบ · tsc สะอาด, 63 เทส · deploy ec5aa790 · commit 9c78b46 |
 | 2026-11-29 | — (content) | เพิ่ม disclaimer | เพิ่มคำเตือนความเสี่ยงคริปโต: callout เต็มใน /terms (หลัง "ไม่ใช่คำแนะนำการลงทุน" — ผันผวนสูง/อาจสูญเสียทั้งหมด/ไม่รับประกัน/ลงทุนเท่าที่รับได้) + หมายเหตุย่อใน /privacy ชี้ไป terms · ต่อ CR-013/017 · tsc สะอาด · axe /terms+/privacy ผ่าน 0 serious · deploy 4f8f90af |
+| 2026-11-29 | RVW-WPN-005 | สร้าง+อนุมัติ | ทบทวนโค้ด CR-019 + Batch C/D/F + crypto disclaimer · **APPROVE** · 0 BLOCKER/MAJOR (ปิด MAJOR RVW-004 ด้วย C.1 LINE ราคาสด) · minor = bot rate-limit/memory, portfolioData import, modal focus-trap บางส่วน |
+| 2026-11-29 | QAR-WPN-006 | สร้าง+อนุมัติ | QA CR-019 + C/D/F · **PASS WITH ADVISORIES** · 0 BLOCKER · **a11y ผ่าน axe จริง 9/9 0 serious** (ปิด gap QAR-003/004/005) · advisory = บอทรอ key/ทดสอบ live, rate-limit, modal focus-trap |
+| 2026-11-29 | REL-WPN-001 | แก้ไข (rev 07) | ปล่อย CR-019 + polish C/D/F ขึ้น prod (6210925) · **GO** (RVW-005 + QAR-006 · a11y axe 9/9) · Class B = ANTHROPIC_API_KEY (ออปชัน) · ไม่มี migration · บอทรอ activate (key) |
