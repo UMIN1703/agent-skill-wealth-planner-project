@@ -5,6 +5,7 @@
 import { auth } from '@/auth.ts';
 import { validateAssetDraft, draftToDisplayAsset, type AssetDraft } from '@/lib/asset.ts';
 import { insertHolding, updateHolding, deleteHolding, resolveUserKey, supabaseConfigured, type HoldingPatch } from '@/lib/supabase.ts';
+import { getFxToThb } from '@/lib/prices.ts';
 
 export const runtime = 'edge';
 
@@ -29,6 +30,11 @@ export async function PATCH(req: Request): Promise<Response> {
   if (p.quantity !== undefined && !(p.quantity > 0)) return Response.json({ ok: false, reason: 'จำนวนต้องมากกว่า 0' }, { status: 422 });
   if (p.costPrice !== undefined && p.costPrice < 0) return Response.json({ ok: false, reason: 'ต้นทุนต้องไม่ติดลบ' }, { status: 422 });
   if (p.currentPrice != null && p.currentPrice < 0) return Response.json({ ok: false, reason: 'ราคาปัจจุบันต้องไม่ติดลบ' }, { status: 422 });
+  // สกุลเงินเปลี่ยน → ดึงเรตราคากลางมาเก็บเป็น fxToThb (THB=1 · ดึงไม่ได้ = คงเรตเดิม)
+  if (p.currency !== undefined) {
+    const fx = await getFxToThb(p.currency);
+    if (fx) p.fxToThb = fx;
+  }
   try {
     await updateHolding(u.userKey, body.id, p);
     return Response.json({ ok: true });
@@ -79,6 +85,11 @@ export async function POST(req: Request): Promise<Response> {
 
   try {
     const asset = draftToDisplayAsset(body.draft);
+    // ต่างสกุล (เช่น เงินสด USD) → เรตแปลง = ราคากลางล่าสุด (THB ไม่ต้องแปลง)
+    if (asset.currency) {
+      const fx = await getFxToThb(asset.currency);
+      if (fx) asset.fxToThb = fx;
+    }
     await insertHolding(userKey, { ...asset, source: body.source === 'slip' ? 'slip' : 'manual' });
     return Response.json({ ok: true });
   } catch (e) {

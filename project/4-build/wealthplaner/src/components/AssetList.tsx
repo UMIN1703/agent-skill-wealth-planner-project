@@ -13,7 +13,10 @@ export type AssetRowData = {
   id?: string; name: string; broker: string; group: string;
   quantity: number; costPrice: number; currentPrice: number | null; note?: string; symbol?: string;
   valueTHB: number; pct: number | null; stale: boolean; priceLive?: boolean;
+  isCash?: boolean; currency?: string;
 };
+
+const CURRENCIES = ['THB', 'USD', 'EUR', 'JPY', 'GBP', 'CNY', 'SGD'];
 
 const fmt = (n: number) => new Intl.NumberFormat('th-TH', { maximumFractionDigits: 0 }).format(Math.round(n));
 
@@ -47,8 +50,10 @@ function EditForm({ row, onCancel, onSaved }: { row: AssetRowData; onCancel: () 
   const [cur, setCur] = useState(row.currentPrice == null ? '' : String(row.currentPrice));
   const [note, setNote] = useState(row.note ?? '');
   const [symbol, setSymbol] = useState(row.symbol ?? '');
+  const [currency, setCurrency] = useState(row.currency ?? 'THB');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const isCash = !!row.isCash; // เงินสด: แก้แค่จำนวนเงิน + สกุลเงิน (ไม่มีหน่วย · FX ราคากลาง)
 
   async function send(method: 'PATCH' | 'DELETE', body: unknown) {
     setBusy(true); setErr(null);
@@ -63,11 +68,13 @@ function EditForm({ row, onCancel, onSaved }: { row: AssetRowData; onCancel: () 
 
   const save = () => send('PATCH', {
     id: row.id,
-    patch: {
-      name: name.trim(), brokerChannel: broker.trim(),
-      quantity: Number(qty), costPrice: Number(cost),
-      currentPrice: cur.trim() === '' ? null : Number(cur), note: note.trim(), symbol: symbol.trim(),
-    },
+    patch: isCash
+      ? { name: name.trim(), quantity: 1, costPrice: Number(cost), currency, note: note.trim() }
+      : {
+          name: name.trim(), brokerChannel: broker.trim(),
+          quantity: Number(qty), costPrice: Number(cost),
+          currentPrice: cur.trim() === '' ? null : Number(cur), note: note.trim(), symbol: symbol.trim(),
+        },
   });
   const del = () => { if (confirm(`ลบ "${row.name}" ออกจากพอร์ต?`)) send('DELETE', { id: row.id }); };
 
@@ -75,13 +82,28 @@ function EditForm({ row, onCancel, onSaved }: { row: AssetRowData; onCancel: () 
     <div style={{ padding: '12px 2px', borderBottom: '1px solid var(--border)' }}>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
         <Field label="ชื่อ"><input className="input" value={name} onChange={(e) => setName(e.target.value)} /></Field>
-        <Field label="ช่องทาง/สถาบัน"><input className="input" value={broker} onChange={(e) => setBroker(e.target.value)} /></Field>
-        <Field label="จำนวนหน่วย"><input className="input num" inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} /></Field>
-        <Field label="ต้นทุน/หน่วย"><input className="input num" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} /></Field>
-        <Field label="ราคาปัจจุบัน/หน่วย"><input className="input num" inputMode="decimal" placeholder="—" value={cur} onChange={(e) => setCur(e.target.value)} /></Field>
-        <Field label="สัญลักษณ์/Ticker"><input className="input" placeholder="เช่น BTC, NVDA" value={symbol} onChange={(e) => setSymbol(e.target.value)} style={{ textTransform: 'uppercase' }} /></Field>
-        <Field label="โน้ต"><input className="input" value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+        {isCash ? (
+          <>
+            <Field label="จำนวนเงิน"><input className="input num" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} /></Field>
+            <Field label="สกุลเงิน">
+              <select className="input" value={currency} onChange={(e) => setCurrency(e.target.value)}>
+                {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </Field>
+            <Field label="โน้ต"><input className="input" value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+          </>
+        ) : (
+          <>
+            <Field label="ช่องทาง/สถาบัน"><input className="input" value={broker} onChange={(e) => setBroker(e.target.value)} /></Field>
+            <Field label="จำนวนหน่วย"><input className="input num" inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} /></Field>
+            <Field label="ต้นทุน/หน่วย"><input className="input num" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} /></Field>
+            <Field label="ราคาปัจจุบัน/หน่วย"><input className="input num" inputMode="decimal" placeholder="—" value={cur} onChange={(e) => setCur(e.target.value)} /></Field>
+            <Field label="สัญลักษณ์/Ticker"><input className="input" placeholder="เช่น BTC, NVDA" value={symbol} onChange={(e) => setSymbol(e.target.value)} style={{ textTransform: 'uppercase' }} /></Field>
+            <Field label="โน้ต"><input className="input" value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+          </>
+        )}
       </div>
+      {isCash && <p className="note-muted" style={{ margin: '8px 2px 0' }}>เงินสดไม่ต้องระบุหน่วย · อัตราแลกเปลี่ยนดึงจากราคากลางอัตโนมัติ</p>}
       {err && <p className="note" style={{ color: 'var(--loss)', margin: '8px 2px 0' }}>{err}</p>}
       <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
         <button type="button" className="btn-primary" disabled={busy} onClick={save} style={{ width: 'auto', padding: '8px 16px' }}>

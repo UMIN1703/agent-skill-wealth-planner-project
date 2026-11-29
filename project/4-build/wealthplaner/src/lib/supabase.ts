@@ -81,6 +81,7 @@ function rowToHeld(r: HoldingRow): DisplayAsset {
 export type HoldingPatch = {
   name?: string; brokerChannel?: string; quantity?: number;
   costPrice?: number; currentPrice?: number | null; note?: string; symbol?: string;
+  currency?: string; fxToThb?: number;
 };
 
 /** แก้ไขรายการถือครอง (เฉพาะของ user_key นั้น) · ตั้ง updated_at = now → เด้งขึ้น "ล่าสุด" */
@@ -94,6 +95,8 @@ export async function updateHolding(userKey: string, id: string, patch: HoldingP
   if (patch.currentPrice !== undefined) row.market_price = patch.currentPrice;
   if (patch.note !== undefined) row.note = patch.note || null;
   if (patch.symbol !== undefined) row.symbol = patch.symbol.trim().toUpperCase() || null;
+  if (patch.currency !== undefined) row.currency = patch.currency.trim().toUpperCase() === 'THB' ? null : (patch.currency.trim().toUpperCase() || null);
+  if (patch.fxToThb !== undefined) row.fx_to_thb = patch.fxToThb;
   const q = `${TABLE}?id=eq.${encodeURIComponent(id)}&user_key=eq.${encodeURIComponent(userKey)}`;
   await sb(q, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) });
   return true;

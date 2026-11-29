@@ -26,14 +26,15 @@ import { sampleAssets, type DisplayAsset } from '@/data/sampleAssets.ts';
 import { marketValueTHB } from '@/lib/portfolio.ts';
 
 const BROKERS = ['SCBS', 'KBank', 'IBKR', 'Bualuang', 'manual'];
+const CURRENCIES = ['THB', 'USD', 'EUR', 'JPY', 'GBP', 'CNY', 'SGD'];
 const baht = (n: number) => '฿' + new Intl.NumberFormat('th-TH', { maximumFractionDigits: 0 }).format(Math.round(n));
 
-const emptyDraft: AssetDraft = { name: '', type: '', quantity: null, costPrice: null, currentPrice: null, category: '', taxBucket: '', brokerChannel: '', note: '', symbol: '' };
+const emptyDraft: AssetDraft = { name: '', type: '', quantity: null, costPrice: null, currentPrice: null, category: '', taxBucket: '', brokerChannel: '', note: '', symbol: '', currency: 'THB' };
 
 // field → id ของ control (สำหรับเลื่อน focus ไปช่องแรกที่ผิด — F001 AC-E01)
 const FIELD_ID: Record<keyof AssetDraft, string> = {
   name: 'f-name', type: 'f-type', quantity: 'f-qty', costPrice: 'f-cost', currentPrice: 'f-cur',
-  category: 'f-cat', taxBucket: 'f-tax', brokerChannel: 'f-broker', note: 'f-note', symbol: 'f-symbol',
+  category: 'f-cat', taxBucket: 'f-tax', brokerChannel: 'f-broker', note: 'f-note', symbol: 'f-symbol', currency: 'f-currency',
 };
 const focusField = (f: keyof AssetDraft) => document.getElementById(FIELD_ID[f])?.focus();
 
@@ -57,6 +58,7 @@ function AddAssetInner() {
     brokerChannel: seedBroker,
     note: '',
     symbol: '',
+    currency: 'THB',
   };
   // โบรกจากสลิป (เช่น ttb) อาจไม่อยู่ในลิสต์มาตรฐาน → เติมเข้า option ให้เลือกได้
   const brokers = seedBroker && !BROKERS.includes(seedBroker) ? [seedBroker, ...BROKERS] : BROKERS;
@@ -68,6 +70,7 @@ function AddAssetInner() {
   const [added, setAdded] = useState<DisplayAsset[]>([]); // รายการที่เพิ่มในเซสชันนี้ (optimistic)
   const [saveNote, setSaveNote] = useState<{ kind: 'ok' | 'warn' | 'error'; text: string } | null>(null);
 
+  const isCash = draft.type === 'cash'; // เงินสด: ใส่แค่จำนวนเงิน + สกุลเงิน (ไม่มีหน่วย · FX ราคากลาง)
   const errFor = (f: keyof AssetDraft) => errors.find((e) => e.field === f)?.message;
 
   const set = <K extends keyof AssetDraft>(field: K, value: AssetDraft[K]) => {
@@ -92,9 +95,9 @@ function AddAssetInner() {
     setDupPending(false);
   };
 
-  async function commit() {
-    const asset = draftToDisplayAsset(draft);
-    const payloadDraft = draft; // เก็บก่อนรีเซ็ต
+  async function commit(d: AssetDraft) {
+    const asset = draftToDisplayAsset(d);
+    const payloadDraft = d; // เก็บก่อนรีเซ็ต
     setAdded((list) => [asset, ...list]); // optimistic (AC-01)
     setDraft(emptyDraft);
     setErrors([]);
@@ -119,8 +122,13 @@ function AddAssetInner() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
 
+    // เงินสด → ไม่มีหน่วย: quantity=1, costPrice=จำนวนเงิน (ที่กรอก), broker='cash', ไม่มี ticker/ราคาปัจจุบัน
+    const effective: AssetDraft = isCash
+      ? { ...draft, quantity: 1, currentPrice: null, symbol: '', brokerChannel: draft.brokerChannel || 'cash' }
+      : draft;
+
     // AC-E01/E02/E04 — ตรวจครบ/ชนิด/บังคับ ก่อน แล้วเลื่อน focus ช่องแรกที่ผิด
-    const result = validateAssetDraft(draft);
+    const result = validateAssetDraft(effective);
     if (!result.ok) {
       setErrors(result.errors);
       setDupPending(false);
@@ -131,7 +139,7 @@ function AddAssetInner() {
 
     // AC-E03 — ซ้ำ (ชื่อ+broker เดียวกัน) → เตือนและขอยืนยันก่อนเพิ่ม
     const existing = [...sampleAssets, ...added].map((a) => ({ name: a.name, brokerChannel: a.brokerChannel }));
-    if (!dupPending && isDuplicate({ name: draft.name, brokerChannel: draft.brokerChannel }, existing)) {
+    if (!dupPending && isDuplicate({ name: effective.name, brokerChannel: effective.brokerChannel }, existing)) {
       setDupPending(true);
       return;
     }
@@ -139,7 +147,7 @@ function AddAssetInner() {
     // สถานะกำลังบันทึก (DSN §5.2)
     setSaving(true);
     setSaveNote(null);
-    await commit();
+    await commit(effective);
     setSaving(false);
   }
 
@@ -166,13 +174,15 @@ function AddAssetInner() {
           />
         </Field>
 
-        <Field id="f-symbol" label="สัญลักษณ์ / Ticker (ไม่บังคับ)">
-          <input
-            id="f-symbol" type="text" className="input" placeholder="เช่น BTC, NVDA — ใช้ดึงราคาสดอัตโนมัติ"
-            value={draft.symbol ?? ''} onChange={(e) => set('symbol', e.target.value)}
-            autoCapitalize="characters" style={{ textTransform: 'uppercase' }}
-          />
-        </Field>
+        {!isCash && (
+          <Field id="f-symbol" label="สัญลักษณ์ / Ticker (ไม่บังคับ)">
+            <input
+              id="f-symbol" type="text" className="input" placeholder="เช่น BTC, NVDA — ใช้ดึงราคาสดอัตโนมัติ"
+              value={draft.symbol ?? ''} onChange={(e) => set('symbol', e.target.value)}
+              autoCapitalize="characters" style={{ textTransform: 'uppercase' }}
+            />
+          </Field>
+        )}
 
         <Field id="f-type" label="ประเภทสินทรัพย์" error={errFor('type')}>
           <select
@@ -187,22 +197,40 @@ function AddAssetInner() {
           </select>
         </Field>
 
-        <div className="row2">
-          <Field id="f-qty" label="จำนวน" error={errFor('quantity')}>
-            <input
-              id="f-qty" type="number" inputMode="decimal" step="any" className="input num" placeholder="0"
-              value={draft.quantity ?? ''} onChange={(e) => onQty(e.target.value)}
-              aria-invalid={!!errFor('quantity')} aria-describedby={errFor('quantity') ? 'f-qty-err' : undefined}
-            />
-          </Field>
-          <Field id="f-cost" label="ราคาต้นทุน (บาท/หน่วย)" error={errFor('costPrice')}>
-            <input
-              id="f-cost" type="number" inputMode="decimal" step="any" className="input num" placeholder="0.00"
-              value={draft.costPrice ?? ''} onChange={(e) => set('costPrice', num(e.target.value))}
-              aria-invalid={!!errFor('costPrice')} aria-describedby={errFor('costPrice') ? 'f-cost-err' : undefined}
-            />
-          </Field>
-        </div>
+        {isCash ? (
+          <div className="row2">
+            <Field id="f-cost" label="จำนวนเงิน" error={errFor('costPrice')}>
+              <input
+                id="f-cost" type="number" inputMode="decimal" step="any" className="input num" placeholder="0.00"
+                value={draft.costPrice ?? ''} onChange={(e) => set('costPrice', num(e.target.value))}
+                aria-invalid={!!errFor('costPrice')} aria-describedby={errFor('costPrice') ? 'f-cost-err' : undefined}
+              />
+            </Field>
+            <Field id="f-currency" label="สกุลเงิน">
+              <select id="f-currency" className="input" value={draft.currency ?? 'THB'} onChange={(e) => set('currency', e.target.value)}>
+                {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </Field>
+          </div>
+        ) : (
+          <div className="row2">
+            <Field id="f-qty" label="จำนวน" error={errFor('quantity')}>
+              <input
+                id="f-qty" type="number" inputMode="decimal" step="any" className="input num" placeholder="0"
+                value={draft.quantity ?? ''} onChange={(e) => onQty(e.target.value)}
+                aria-invalid={!!errFor('quantity')} aria-describedby={errFor('quantity') ? 'f-qty-err' : undefined}
+              />
+            </Field>
+            <Field id="f-cost" label="ราคาต้นทุน (บาท/หน่วย)" error={errFor('costPrice')}>
+              <input
+                id="f-cost" type="number" inputMode="decimal" step="any" className="input num" placeholder="0.00"
+                value={draft.costPrice ?? ''} onChange={(e) => set('costPrice', num(e.target.value))}
+                aria-invalid={!!errFor('costPrice')} aria-describedby={errFor('costPrice') ? 'f-cost-err' : undefined}
+              />
+            </Field>
+          </div>
+        )}
+        {isCash && <p className="note-muted" style={{ margin: '-4px 0 0' }}>เงินสดไม่ต้องระบุหน่วย · อัตราแลกเปลี่ยนดึงจากราคากลางอัตโนมัติ (THB = ไม่แปลง)</p>}
 
         <div className="row2">
           <Field id="f-cat" label="หมวด (ไม่บังคับ)">
@@ -223,24 +251,28 @@ function AddAssetInner() {
           </Field>
         </div>
 
-        <Field id="f-cur" label="ราคาปัจจุบัน (บาท/หน่วย) — ไม่บังคับ" error={errFor('currentPrice')}>
-          <input
-            id="f-cur" type="number" inputMode="decimal" step="any" className="input num" placeholder="เว้นว่าง = ใช้ราคาต้นทุน"
-            value={draft.currentPrice ?? ''} onChange={(e) => set('currentPrice', num(e.target.value))}
-            aria-invalid={!!errFor('currentPrice')} aria-describedby={errFor('currentPrice') ? 'f-cur-err' : undefined}
-          />
-        </Field>
+        {!isCash && (
+          <Field id="f-cur" label="ราคาปัจจุบัน (บาท/หน่วย) — ไม่บังคับ" error={errFor('currentPrice')}>
+            <input
+              id="f-cur" type="number" inputMode="decimal" step="any" className="input num" placeholder="เว้นว่าง = ใช้ราคาต้นทุน"
+              value={draft.currentPrice ?? ''} onChange={(e) => set('currentPrice', num(e.target.value))}
+              aria-invalid={!!errFor('currentPrice')} aria-describedby={errFor('currentPrice') ? 'f-cur-err' : undefined}
+            />
+          </Field>
+        )}
 
-        <Field id="f-broker" label="Broker channel (บังคับ)" error={errFor('brokerChannel')}>
-          <select
-            id="f-broker" className="input"
-            value={draft.brokerChannel} onChange={(e) => set('brokerChannel', e.target.value)}
-            aria-invalid={!!errFor('brokerChannel')} aria-describedby={errFor('brokerChannel') ? 'f-broker-err' : undefined}
-          >
-            <option value="">— เลือกโบรก/ช่องทาง —</option>
-            {brokers.map((b) => <option key={b} value={b}>{b}</option>)}
-          </select>
-        </Field>
+        {!isCash && (
+          <Field id="f-broker" label="Broker channel (บังคับ)" error={errFor('brokerChannel')}>
+            <select
+              id="f-broker" className="input"
+              value={draft.brokerChannel} onChange={(e) => set('brokerChannel', e.target.value)}
+              aria-invalid={!!errFor('brokerChannel')} aria-describedby={errFor('brokerChannel') ? 'f-broker-err' : undefined}
+            >
+              <option value="">— เลือกโบรก/ช่องทาง —</option>
+              {brokers.map((b) => <option key={b} value={b}>{b}</option>)}
+            </select>
+          </Field>
+        )}
 
         <Field id="f-note" label="โน้ต (ไม่บังคับ)">
           <input

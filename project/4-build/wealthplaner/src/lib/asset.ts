@@ -27,6 +27,7 @@ export type AssetDraft = {
   brokerChannel: string; // บริษัทโบรก เช่น SCBS, KBank (ระดับบริษัท — D1)
   note: string;          // บันทึกย่อต่อรายการ (ไม่บังคับ)
   symbol?: string;       // ticker/สัญลักษณ์ (ไม่บังคับ) เช่น BTC, NVDA → ใช้ดึงราคาสด (CR-WPN-016)
+  currency?: string;     // สกุลเงิน (ไม่บังคับ · ดีฟอลต์ THB) — ใช้กับเงินสดต่างสกุล, FX ดึงราคากลาง (CR-WPN-022)
 };
 
 export type FieldError = { field: keyof AssetDraft; message: string };
@@ -141,7 +142,8 @@ export function draftToDisplayAsset(d: AssetDraft): DisplayAsset {
     quantity: d.quantity,
     costPrice: d.costPrice,
     marketPrice: d.currentPrice, // กรอกราคาปัจจุบัน → ใช้คำนวณ P&L จริง · เว้นว่าง (null) → ใช้ต้นทุนแทน
-    fxToThb: 1,
+    fxToThb: 1,                  // เรตต้นทุน — route /api/holdings จะ override ด้วยเรตราคากลางสำหรับสินทรัพย์ต่างสกุล
+    currency: d.currency && d.currency.toUpperCase() !== 'THB' ? d.currency.toUpperCase() : undefined,
     category: ASSET_CATEGORY_LABELS[cat],
     taxBucket: tax === 'none' ? '' : TAX_BUCKET_LABELS[tax],
     note: (d.note ?? '').trim(),

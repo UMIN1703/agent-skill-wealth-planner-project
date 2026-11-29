@@ -19,7 +19,14 @@ async function jget(url: string, revalidate: number, init?: RequestInit): Promis
 
 /** อัตราแลกเปลี่ยน USD→THB ล่าสุด · ล้มเหลว → null */
 export async function getUsdThb(): Promise<number | null> {
-  const d = await jget('https://api.frankfurter.dev/v1/latest?base=USD&symbols=THB', REVALIDATE_FX) as { rates?: { THB?: number } } | null;
+  return getFxToThb('USD');
+}
+
+/** อัตราแลกเปลี่ยน <สกุล>→THB ล่าสุด (ราคากลาง ECB) · THB=1 · ล้มเหลว/ไม่รองรับ → null */
+export async function getFxToThb(currency: string): Promise<number | null> {
+  const c = (currency || 'THB').trim().toUpperCase();
+  if (c === 'THB') return 1;
+  const d = await jget(`https://api.frankfurter.dev/v1/latest?base=${encodeURIComponent(c)}&symbols=THB`, REVALIDATE_FX) as { rates?: { THB?: number } } | null;
   const r = d?.rates?.THB;
   return typeof r === 'number' && r > 0 ? r : null;
 }
