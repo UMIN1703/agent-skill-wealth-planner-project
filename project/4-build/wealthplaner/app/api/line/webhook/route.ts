@@ -13,6 +13,7 @@ import { applyLivePrices } from '@/lib/portfolioData.ts';
 import { targetsForRisk } from '@/lib/portfolio.ts';
 import { buildPortfolioFlex, buildPortfolioSummaryText, isSummaryRequest } from '@/lib/lineSummary.ts';
 import { getOaLink } from '@/lib/oaLink.ts';
+import { botConfigured, askPortfolioBot } from '@/lib/lineBot.ts';
 
 export const runtime = 'edge';
 
@@ -114,6 +115,17 @@ export async function POST(req: Request): Promise<Response> {
                 { label: '📊 เปิดแอป', uri: `${base}/` },
               ]);
           }
+        } else if (userId && botConfigured()) {
+          // ข้อความอิสระ → บอทคุยด้วย Claude จากพอร์ตจริง (Batch 5.6) · ไม่มี key = ข้าม
+          const linked = await getOaLink(userId);
+          const raw = await listHoldings(linked ?? `line:${userId}`);
+          const ctx = raw && raw.length > 0
+            ? buildPortfolioSummaryText((await applyLivePrices(raw)).assets)
+            : 'ผู้ใช้ยังไม่มีรายการในพอร์ต';
+          const answer = await askPortfolioBot(text, ctx);
+          await replyLineText(token, event.replyToken, answer
+            ? answer + '\n\n* ข้อมูลเชิงการศึกษา ไม่ใช่คำแนะนำการลงทุน'
+            : 'ตอบไม่ได้ตอนนี้ ลองใหม่อีกครั้ง 🙏 (หรือพิมพ์ "สรุปพอร์ต")');
         } else {
           await replyLineText(token, event.replyToken,
             'พิมพ์ "สรุปพอร์ต" เพื่อดูสรุปพอร์ตของคุณ 📊\nหรือส่งรูปสลิปเพื่อบันทึกรายการ 📸');

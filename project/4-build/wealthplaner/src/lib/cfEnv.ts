@@ -17,6 +17,8 @@ declare global {
     SUPABASE_SERVICE_ROLE_KEY?: string;        // server-only — อย่าส่งไป client
     FINNHUB_API_KEY?: string;                  // ราคาหุ้น/ETF ตปท. (F003 · CR-WPN-014) — ออปชัน
     CRON_SECRET?: string;                       // ป้องกัน endpoint แจ้งเตือน (Batch 5.5) — ออปชัน
+    ANTHROPIC_API_KEY?: string;                 // บอทคุยอิสระใน LINE (Batch 5.6) — ออปชัน
+    ANTHROPIC_MODEL?: string;                   // override model (ดีฟอลต์ claude-opus-4-8)
   }
 }
 
@@ -24,7 +26,8 @@ type VarName =
   | 'LINE_CHANNEL_SECRET' | 'LINE_CHANNEL_ACCESS_TOKEN' | 'SLIP_STAGING'
   | 'AUTH_GOOGLE_ID' | 'AUTH_GOOGLE_SECRET'
   | 'SUPABASE_URL' | 'SUPABASE_SERVICE_ROLE_KEY'
-  | 'FINNHUB_API_KEY' | 'CRON_SECRET';
+  | 'FINNHUB_API_KEY' | 'CRON_SECRET'
+  | 'ANTHROPIC_API_KEY' | 'ANTHROPIC_MODEL';
 
 function env(): Partial<CloudflareEnv> {
   return (getOptionalRequestContext()?.env ?? {}) as Partial<CloudflareEnv>;
