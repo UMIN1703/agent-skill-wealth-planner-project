@@ -54,11 +54,21 @@ export async function POST(req: Request): Promise<Response> {
     }, { status: 422 });
   }
 
-  // พรีวิว
+  // พรีวิว — แยกว่าจะ "เพิ่มใหม่" กี่รายการ / "อัปเดต" (ชื่อซ้ำกับพอร์ตที่ถืออยู่) กี่รายการ ก่อนยืนยัน
   if (!body.commit) {
+    const pkey = await resolveUserKey(session);
+    const have = new Set(((pkey && supabaseConfigured() ? await listHoldings(pkey) : null) ?? []).map((h) => h.name.trim().toLowerCase()));
+    const seen = new Set<string>();
+    let newCount = 0, updateCount = 0;
+    for (const d of result.imported) {
+      const key = d.name.trim().toLowerCase();
+      if (seen.has(key)) continue; // ชื่อซ้ำในชีต นับครั้งเดียว
+      seen.add(key);
+      if (have.has(key)) updateCount++; else newCount++;
+    }
     return Response.json({
-      ok: true, preview: true, count: result.imported.length, errorCount: result.errors.length,
-      errors: result.errors.slice(0, 20),
+      ok: true, preview: true, count: result.imported.length, newCount, updateCount,
+      errorCount: result.errors.length, errors: result.errors.slice(0, 20),
       sample: result.imported.slice(0, 6).map((d) => ({ name: d.name, type: d.type, quantity: d.quantity })),
     });
   }

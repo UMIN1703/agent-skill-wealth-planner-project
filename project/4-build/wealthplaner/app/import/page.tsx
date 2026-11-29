@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import { FileUp, AlertTriangle } from 'lucide-react';
 
-type SheetPreview = { count: number; errorCount: number; errors: { row: number; message: string }[]; sample: { name: string; type: string; quantity: number }[] };
+type SheetPreview = { count: number; newCount: number; updateCount: number; errorCount: number; errors: { row: number; message: string }[]; sample: { name: string; type: string; quantity: number }[] };
 
 export default function ImportPage() {
   const [sheetUrl, setSheetUrl] = useState('');
@@ -25,7 +25,10 @@ export default function ImportPage() {
       });
       const d = (await r.json()) as { ok: boolean; preview?: boolean; reason?: string; needReauth?: boolean } & Partial<SheetPreview> & { inserted?: number; updated?: number };
       if (!d.ok) { setPreview(null); setSheetMsg({ kind: 'error', text: d.reason ?? 'นำเข้าไม่สำเร็จ', reauth: d.needReauth }); }
-      else if (d.preview) { setPreview({ count: d.count ?? 0, errorCount: d.errorCount ?? 0, errors: d.errors ?? [], sample: d.sample ?? [] }); setSheetMsg({ kind: 'ok', text: `พบ ${d.count ?? 0} รายการพร้อมนำเข้า${d.errorCount ? ` · ข้าม ${d.errorCount} แถว` : ''}` }); }
+      else if (d.preview) {
+        setPreview({ count: d.count ?? 0, newCount: d.newCount ?? 0, updateCount: d.updateCount ?? 0, errorCount: d.errorCount ?? 0, errors: d.errors ?? [], sample: d.sample ?? [] });
+        setSheetMsg({ kind: 'ok', text: `พบ ${d.count ?? 0} รายการ · เพิ่มใหม่ ${d.newCount ?? 0} · อัปเดต ${d.updateCount ?? 0}${d.errorCount ? ` · ข้าม ${d.errorCount} แถว` : ''}` });
+      }
       else { setPreview(null); setSheetMsg({ kind: 'ok', text: `สำเร็จ · เพิ่มใหม่ ${d.inserted ?? 0} · อัปเดต ${d.updated ?? 0} รายการ${d.errorCount ? ` · ข้าม ${d.errorCount}` : ''} — ดูที่หน้าพอร์ต` }); }
     } catch { setSheetMsg({ kind: 'error', text: 'เครือข่ายขัดข้อง ลองใหม่' }); }
     finally { setSheetBusy(false); }

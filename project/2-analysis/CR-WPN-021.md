@@ -3,7 +3,7 @@
 | รายการ | รายละเอียด |
 |---|---|
 | รหัสเอกสาร | CR-WPN-021 |
-| ฉบับแก้ไขครั้งที่ | 00 |
+| ฉบับแก้ไขครั้งที่ | 01 |
 | วันที่มีผลบังคับใช้ | 2026-11-29 |
 | สถานะ | อนุมัติแล้ว |
 | เอกสารอ้างอิง | CR-WPN-008 (เฟส 3 Sheet import) · CR-WPN-002 (Google OAuth/F009) · REQ-WPN-001 F005 |
@@ -66,3 +66,4 @@ route คืน `needReauth:true` + ข้อความ "ออกจากร
 | Rev | Date | Clauses | Substance and reason | Author | Approver |
 |---|---|---|---|---|---|
 | 00 | 2026-11-29 | All | เปิดคำขอ: ทำ Google Sheet import ใช้ได้จริง — คืน prompt:consent (refresh_token แก้ Sheets 401), auto header-row detection (ข้าม title), error 401/403/header ชัด, ลบ CSV paste, เปลี่ยนชื่อปุ่ม · Class B = Google consent config (ผลข้างเคียง consent ทุก login จน verify) | system-analyst | เจ้าของโครงการ (solo) |
+| 01 | 2026-11-29 | §3 (CR-61) | **CR-61 · ปิด MAJOR ของ RVW-WPN-007: import เป็น idempotent** — commit path ดึง holdings เดิมมาเทียบชื่อ (case-insensitive): มีอยู่แล้ว→`updateHolding` (จำนวน/ต้นทุน/ราคา/โน้ต/ticker), ใหม่→`insertHolding(source=import)`, ชื่อซ้ำในชีต→ข้าม · ตอบ {inserted, updated} · UI โชว์ "เพิ่มใหม่ X · อัปเดต Y" + หมายเหตุนำเข้าซ้ำได้ · **ยืนยันจริง: re-import ชีตเดิม → อัปเดต 29/เพิ่ม 0 · count Supabase คง 29 (ไม่ซ้ำเป็น 58)** · tsc สะอาด · deploy e41c44db · commit 708de76 | system-analyst | เจ้าของโครงการ (solo) |
