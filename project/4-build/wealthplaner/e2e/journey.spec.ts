@@ -55,6 +55,24 @@ test('ความสอดคล้อง: ลิงก์ภายในทุ
   expect(broken, broken.join('; ')).toEqual([]);
 });
 
+test('ลูปสลิป LINE: webhook พร้อมรับ + กันลายเซ็นปลอม (AC-E02)', async ({ request }) => {
+  const bad: string[] = [];
+  // 1) health: ลูปสลิปต้องพร้อมบน prod (ตั้งค่า channel + staging R2/KV + reply ครบ)
+  const h = await request.get('/api/line/webhook');
+  const j = (await h.json().catch(() => ({}))) as { configured?: boolean; staging?: boolean; canReply?: boolean };
+  if (!j.configured) bad.push('webhook: LINE channel ยังไม่ configured');
+  if (!j.staging) bad.push('webhook: staging (R2/KV) ไม่พร้อม — สลิปจะเก็บไม่ได้');
+  if (!j.canReply) bad.push('webhook: canReply=false — ตอบลิงก์ claim กลับไม่ได้');
+  // 2) POST ไม่มีลายเซ็น → 401 (ต้องไม่รับ event ปลอม)
+  const noSig = await request.post('/api/line/webhook', { data: { events: [] }, headers: { 'content-type': 'application/json' }, failOnStatusCode: false });
+  if (noSig.status() !== 401) bad.push(`webhook ไม่มีลายเซ็น → ควร 401 แต่ได้ ${noSig.status()}`);
+  // 3) POST ลายเซ็นผิด → 401
+  const badSig = await request.post('/api/line/webhook', { data: { events: [] }, headers: { 'content-type': 'application/json', 'x-line-signature': 'deadbeef' }, failOnStatusCode: false });
+  if (badSig.status() !== 401) bad.push(`webhook ลายเซ็นผิด → ควร 401 แต่ได้ ${badSig.status()}`);
+  console.log(bad.length ? '⚠️ ' + bad.join('\n  ') : '✅ ลูปสลิป: webhook พร้อม (configured+staging+reply) · กันลายเซ็นปลอม 401');
+  expect(bad, bad.join('; ')).toEqual([]);
+});
+
 test('journey: bottom nav + CTA หลักชี้ถูกหน้า', async ({ page }) => {
   const bad: string[] = [];
   await page.goto('/', { waitUntil: 'domcontentloaded' });
