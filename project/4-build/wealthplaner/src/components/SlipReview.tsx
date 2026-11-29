@@ -75,20 +75,17 @@ export default function SlipReview({ slip, configured, claim }: { slip: PendingS
       return;
     }
 
-    // ส่วนเพิ่มเข้าพอร์ต (ไม่บังคับ) — ถ้าจะเพิ่ม ต้องมีทั้ง ชื่อ + จำนวน + หมวดหมู่สินทรัพย์
-    const wantPortfolio = !!(name.trim() || quantity.trim());
+    // บันทึกสลิป = เพิ่มเข้าพอร์ต (Supabase · CR-WPN-010) — ต้องมี ชื่อ + จำนวน + หมวดหมู่สินทรัพย์ ให้ตรงกับ /api/slips/confirm
     const qty = Number(quantity.replace(/,/g, '').trim());
-    if (wantPortfolio) {
-      if (!name.trim() || !quantity.trim() || !(qty > 0)) {
-        setNotice({ kind: 'error', text: 'จะเพิ่มเข้าพอร์ต ต้องกรอกทั้ง "ชื่อสินทรัพย์" และ "จำนวนหน่วย" (>0) — หรือเว้นทั้งคู่ถ้าบันทึกเฉพาะรายการ' });
-        document.getElementById(!name.trim() ? 's-name' : 's-qty')?.focus();
-        return;
-      }
-      if (!assetType) {
-        setNotice({ kind: 'error', text: 'เลือก "หมวดหมู่สินทรัพย์" ด้วย เพื่อเพิ่มเข้าพอร์ต' });
-        document.getElementById('s-asset-type')?.focus();
-        return;
-      }
+    if (!name.trim() || !quantity.trim() || !(qty > 0)) {
+      setNotice({ kind: 'error', text: 'บันทึกเข้าพอร์ตต้องกรอก "ชื่อสินทรัพย์" และ "จำนวนหน่วย" (มากกว่า 0)' });
+      document.getElementById(!name.trim() ? 's-name' : 's-qty')?.focus();
+      return;
+    }
+    if (!assetType) {
+      setNotice({ kind: 'error', text: 'เลือก "หมวดหมู่สินทรัพย์" ด้วย เพื่อบันทึกเข้าพอร์ต' });
+      document.getElementById('s-asset-type')?.focus();
+      return;
     }
     setErrors({});
 
@@ -111,14 +108,12 @@ export default function SlipReview({ slip, configured, claim }: { slip: PendingS
         body: JSON.stringify({
           id: slip.id, sourceMessageId: slip.sourceMessageId, claim,
           draft: { amountTHB: amount, date, category, assetType, channel, note },
-          portfolio: wantPortfolio ? { name: name.trim(), quantity: qty, currentPrice: curPrice.trim() ? Number(curPrice.replace(/,/g, '')) : null, symbol: symbol.trim() } : undefined,
+          portfolio: { name: name.trim(), quantity: qty, currentPrice: curPrice.trim() ? Number(curPrice.replace(/,/g, '')) : null, symbol: symbol.trim() },
         }),
       });
       const data = (await r.json()) as { ok: boolean; addedToPortfolio?: boolean; reason?: string };
       if (r.ok && data.ok) {
-        setNotice({ kind: 'ok', text: data.addedToPortfolio
-          ? 'บันทึกรายการ + เพิ่มเข้าพอร์ตแล้ว ✅ เปิดหน้าแรกดูยอดรวมได้เลย'
-          : 'บันทึกรายการลงชีตแล้ว ✅' });
+        setNotice({ kind: 'ok', text: 'บันทึกเข้าพอร์ตแล้ว ✅ เปิดหน้าแรกดูยอดรวมได้เลย' });
       } else {
         setNotice({ kind: 'error', text: data.reason ?? 'บันทึกไม่สำเร็จ ลองใหม่' });
       }
@@ -179,7 +174,7 @@ export default function SlipReview({ slip, configured, claim }: { slip: PendingS
         </div>
 
         <div className="field">
-          <label htmlFor="s-asset-type">หมวดหมู่สินทรัพย์ (ไม่บังคับ)</label>
+          <label htmlFor="s-asset-type">หมวดหมู่สินทรัพย์ <span className="req">*</span></label>
           <select
             id="s-asset-type" className="input" value={assetType}
             onChange={(e) => setAssetType(e.target.value as AssetType | '')}
@@ -197,15 +192,15 @@ export default function SlipReview({ slip, configured, claim }: { slip: PendingS
           />
         </div>
 
-        <p className="note" style={{ margin: '4px 0 0' }}>กรอก 2 ช่องนี้ถ้าจะ<strong>เพิ่มเข้าพอร์ตด้วย</strong> (เว้นไว้ = บันทึกเฉพาะรายการ)</p>
+        <p className="note" style={{ margin: '4px 0 0' }}>กรอก <strong>ชื่อ + จำนวนหน่วย + หมวดหมู่สินทรัพย์</strong> เพื่อบันทึกสลิปเข้าพอร์ต (ระบบไม่บันทึกอัตโนมัติจากรูป)</p>
 
         <div className="field">
-          <label htmlFor="s-name">ชื่อสินทรัพย์</label>
+          <label htmlFor="s-name">ชื่อสินทรัพย์ <span className="req">*</span></label>
           <input id="s-name" className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="เช่น PTT, ทองคำ 96.5%" />
         </div>
 
         <div className="field">
-          <label htmlFor="s-qty">จำนวนหน่วย</label>
+          <label htmlFor="s-qty">จำนวนหน่วย <span className="req">*</span></label>
           <input id="s-qty" className="input" inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} placeholder="เช่น 100" />
         </div>
 
@@ -235,7 +230,7 @@ export default function SlipReview({ slip, configured, claim }: { slip: PendingS
 
       {saved && (
         <div className="notice warn" role="status">
-          โหมดเดโม — ยังไม่ได้เชื่อม Google Drive/Sheets (Class B) จึง<strong>ยังไม่บันทึกจริง</strong>
+          โหมดเดโม — ที่จัดเก็บสลิป (staging) ยังไม่พร้อม จึง<strong>ยังไม่บันทึกจริง</strong> นี่คือค่าที่จะบันทึก
           <div className="slip-row">
             {SLIP_SHEET_COLUMNS.map((col, i) => (
               <div key={col} className="slip-cell"><span className="k">{col}</span><span className="v">{saved[i]}</span></div>
