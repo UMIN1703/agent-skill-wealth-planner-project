@@ -45,7 +45,14 @@ export async function POST(req: Request): Promise<Response> {
 
   const [header, ...rows] = values;
   const result = importSheetRows(header, rows);
-  if (!result.headerOk) return Response.json({ ok: false, ...result }, { status: 422 });
+  if (!result.headerOk) {
+    console.error('[import/sheet] header mismatch · หัวที่เจอ:', JSON.stringify(header));
+    return Response.json({
+      ok: false,
+      reason: `${result.errors[0]?.message ?? 'หัวตารางไม่ตรงรูปแบบ'} · หัวที่เจอ: ${header.filter(Boolean).join(', ') || '(แถวแรกว่าง)'}`,
+      ...result,
+    }, { status: 422 });
+  }
 
   // พรีวิว
   if (!body.commit) {
