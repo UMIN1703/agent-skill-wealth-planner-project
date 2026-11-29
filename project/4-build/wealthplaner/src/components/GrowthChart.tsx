@@ -113,7 +113,8 @@ export default function GrowthChart(
           </div>
         )}
 
-        <svg ref={svgRef} viewBox="0 0 320 156" role="img" aria-label={`กราฟการเติบโตของพอร์ตปี ${year + 543}`}
+        <svg ref={svgRef} viewBox="0 0 320 156" role="img"
+          aria-label={`กราฟการเติบโตของพอร์ตปี ${year + 543}${isNow ? ` แนวโน้ม${up ? 'เพิ่มขึ้น' : 'ลดลง'} ${Math.abs(returnPct).toFixed(1)}%` : ''}`}
           style={{ width: '100%', height: 'auto', display: 'block', touchAction: 'none' }}
           onPointerDown={(e) => pick(e.clientX)}
           onPointerMove={(e) => { if (e.buttons || e.pointerType !== 'mouse') pick(e.clientX); }}
@@ -121,6 +122,7 @@ export default function GrowthChart(
           onPointerLeave={() => setActive(null)}
           onMouseMove={(e) => pick(e.clientX)}
         >
+          <desc>พื้นที่ = ต้นทุนสะสม · เส้น = มูลค่าจริงรายเดือน · แตะกราฟเพื่อดูตัวเลขต่อเดือน (ค่าเงินปิดได้ด้วยโหมดความเป็นส่วนตัว)</desc>
           {grid.map((y, i) => (
             <line key={i} x1={PL} y1={y} x2={PR} y2={y} stroke="var(--border)" strokeWidth="1" opacity="0.6" />
           ))}

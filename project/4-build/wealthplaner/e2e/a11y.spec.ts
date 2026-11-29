@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 // หน้าสาธารณะ/เดโม (ไม่ redirect ไป login) — WCAG 2.2 AA
-const PAGES = ['/login', '/privacy', '/terms', '/', '/assets', '/activity', '/rebalance'];
+const PAGES = ['/login', '/privacy', '/terms', '/', '/assets', '/activity', '/rebalance', '/add', '/import'];
 
 for (const path of PAGES) {
   test(`a11y ${path}`, async ({ page }) => {
