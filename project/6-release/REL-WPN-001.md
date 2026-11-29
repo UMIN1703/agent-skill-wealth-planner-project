@@ -3,10 +3,10 @@
 | รายการ | รายละเอียด |
 |---|---|
 | รหัสเอกสาร | REL-WPN-001 |
-| ฉบับแก้ไขครั้งที่ | 07 |
+| ฉบับแก้ไขครั้งที่ | 08 |
 | วันที่มีผลบังคับใช้ | 2026-11-29 |
 | สถานะ | อนุมัติแล้ว |
-| เอกสารอ้างอิง | QAR-WPN-006 rev 00 · RVW-WPN-005 rev 00 · CR-WPN-019 · docs/deploy-cloudflare.md |
+| เอกสารอ้างอิง | QAR-WPN-007 rev 00 · RVW-WPN-006 rev 00 · CR-WPN-020 · docs/deploy-cloudflare.md |
 | ผู้จัดทำ | devops-release (บทบาท, solo) |
 
 ---
@@ -146,3 +146,4 @@ Deploy สำเร็จ 2026-11-21/22 · **Live: https://preview.wealthplaner.
 | 05 | 2026-11-24 | §6.2 | **ปล่อย CR-012/013/014/015 ขึ้น production (ล่าสุด cd9b8bd9)** — prefs+เป้าหมายตามความเสี่ยง, หน้า privacy, ราคา/FX สด (dual-FX), UX/ดีไซน์ (SSO-only, แบบประเมินหน้าแยก, .icon-btn, แก้ฟอร์ม/topbar) · **GO** (RVW-WPN-003 APPROVE WITH CHANGES · QAR-WPN-004 PASS WITH ADVISORIES · 0 BLOCKER) · migration เพิ่มรอบนี้มีแค่ `user_prefs` (CR-012) รัน+ยืนยันแล้ว · rollback-safe (additive) · MAJOR ค้าง = /rebalance ยังใช้ mock (backlog 4.1) | ส่งมอบ CR-012→015 + ปิดหนี้ gate |
 | 07 | 2026-11-29 | §6.4 | **ปล่อย CR-019 + polish C/D/F ขึ้น production (ล่าสุด 6210925)** — LINE ราคาสด (ปิด MAJOR), สลิป ticker, modal a11y, axe suite + nav contrast fix, brand sweep, บอท LLM (key-gated), crypto disclaimer · **GO** (RVW-WPN-005 APPROVE · QAR-WPN-006 PASS WITH ADVISORIES · a11y ผ่าน axe 9/9) · Class B = ANTHROPIC_API_KEY (ออปชัน) · ไม่มี migration · rollback-safe | ปิดหนี้ gate + ส่งมอบ CR-019 |
 | 06 | 2026-11-28 | §1,§6.3 | **ปล่อย CR-016/017/018 ขึ้น production** — rebalance พอร์ตจริง+ฟิลด์ ticker (016), หน้า /terms (017), LINE OA ผู้ช่วย (สรุป/เชื่อมบัญชี OA/ข้อสังเกต/Flex/แจ้งเตือน 3 รอบ) (018) · **GO** (RVW-WPN-004 APPROVE WITH CHANGES · QAR-WPN-005 PASS WITH ADVISORIES · 0 BLOCKER) · Class B: migration `holdings.symbol` (รัน+ยืนยัน), KV `oa:*`, `CRON_SECRET` (ตั้งแล้ว prod+GitHub) · rollback-safe (additive) · MAJOR ค้าง = LINE ใช้ราคาที่เก็บไม่สด (backlog) | ส่งมอบ CR-016→018 + ปิดหนี้ gate |
+| 08 | 2026-11-29 | §6.4 | **ปล่อย CR-020 ขึ้น production (ล่าสุด d2fbb2b8)** — QA automation (journey suite 5 เช็ก), แก้ /rebalance 401 console error, แก้ SlipReview↔confirm drift (บังคับ name+qty+assetType ให้ตรง Supabase-only confirm), modal focus-trap/Esc/restore (risk+export), เทส regression slip→portfolio · **GO** (RVW-WPN-006 APPROVE · QAR-WPN-007 PASS WITH ADVISORIES · 0 BLOCKER) · **ไม่มี Class B / ไม่มี migration** · rollback-safe (redeploy deployment ก่อนหน้า) · **watch:** webhook health 200 (configured+staging+canReply), สลิป confirm→Supabase row, /rebalance console สะอาด — เฝ้า 24 ชม. · ลูปสลิปยืนยัน end-to-end บน prod จาก log สด (NVDA row) · ปิด advisory modal focus-trap ที่ค้างจาก QAR-004/005/006 | ส่งมอบ CR-020 + ปิดหนี้ a11y |

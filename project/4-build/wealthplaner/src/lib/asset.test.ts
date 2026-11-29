@@ -95,7 +95,7 @@ test('draftToDisplayAsset ปฏิเสธร่างที่ยังไม
   assert.throws(() => draftToDisplayAsset({ ...valid, type: '' }));
 });
 
-// Regression guard (CR-WPN-021) — /api/slips/confirm สร้าง AssetDraft จากสลิปแล้วเรียก validateAssetDraft
+// Regression guard (CR-WPN-020) — /api/slips/confirm สร้าง AssetDraft จากสลิปแล้วเรียก validateAssetDraft
 // SlipReview จึง "ต้อง" บังคับ name + type + quantity ให้ตรง (เคย drift: UI บอก optional แต่ server บังคับ → 422)
 test('slip→portfolio draft: ขาด name/type/quantity ต้องถูกปฏิเสธ (UI ต้อง mirror เงื่อนไขนี้)', () => {
   // จำลองสิ่งที่ confirm สร้างเมื่อผู้ใช้กรอกเฉพาะยอด/วันที่/หมวด แต่เว้นชื่อ-จำนวน-ประเภท
