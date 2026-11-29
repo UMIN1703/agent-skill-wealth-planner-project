@@ -128,6 +128,19 @@ function taxFromCell(s: string): TaxBucket | '' {
 }
 
 /** map ทั้งตารางจากชีตพอร์ตจริง → AssetDraft (ต้นทุน/ราคา = total ÷ จำนวน · เงินสด/ประกันไม่มีหน่วย → 1) */
+/** ชีตจริงมักมีแถว title/แบนเนอร์ก่อนหัวคอลัมน์ → สแกน 15 แถวแรกหาแถวที่มีทั้งคอลัมน์ Asset/Ticker และ Cost */
+export function importSheetValues(values: string[][]): ImportResult {
+  const hasCols = (row: string[]) => {
+    const has = (...kw: string[]) => row.some((h) => { const x = (h ?? '').toLowerCase().trim(); return kw.some((k) => x.includes(k)); });
+    return has('asset', 'ticker', 'ชื่อ', 'หลักทรัพย์') && has('cost', 'ต้นทุน');
+  };
+  const hi = values.slice(0, 15).findIndex(hasCols);
+  if (hi < 0) {
+    return { headerOk: false, imported: [], errors: [{ row: 0, message: 'ไม่พบคอลัมน์ Asset/Ticker หรือ Cost — ตรวจหัวตารางในชีต' }] };
+  }
+  return importSheetRows(values[hi], values.slice(hi + 1));
+}
+
 export function importSheetRows(header: string[], rows: string[][]): ImportResult {
   const find = (...kw: string[]) => header.findIndex((h) => {
     const x = h.toLowerCase().trim();

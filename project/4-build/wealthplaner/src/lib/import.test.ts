@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { importAssets, importSheetRows } from './import.ts';
+import { importAssets, importSheetRows, importSheetValues } from './import.ts';
 
 const header = ['name', 'type', 'quantity', 'costPrice', 'brokerChannel'];
 
@@ -91,4 +91,34 @@ test('เฟส3: importSheetRows map รูปแบบชีตจริง', 
   assert.equal(pvd.taxBucket, 'pvd');
 
   assert.equal(r.errors.length, 1);        // NOCOST ไม่มีต้นทุน
+});
+
+// CR-WPN-020b — ชีตพอร์ตจริงมักมีแถว title/แบนเนอร์ก่อนหัวคอลัมน์ → importSheetValues ต้องสแกนเจอหัวจริง
+test('importSheetValues: ข้ามแถว title แล้วหาแถวหัวคอลัมน์จริง', () => {
+  const values = [
+    ['📦 Assets — สินทรัพย์ที่ถือปัจจุบัน'],          // แถว title (เหมือนชีตผู้ใช้จริง)
+    [''],                                              // แถวว่าง
+    ['Category', 'Sub-type', 'Asset', 'Quantity', 'Cost', 'Current Value', 'Note', 'Tax Bucket'],
+    ['หุ้นไทย', 'ICT', 'PTT', '1000', '34250', '40000', '', ''],
+    ['ทางเลือก', 'Crypto', 'BTC', '0.5', '500000', '600000', '', ''],
+  ];
+  const r = importSheetValues(values);
+  assert.equal(r.headerOk, true);
+  assert.equal(r.imported.length, 2);
+  assert.equal(r.imported[0].name, 'PTT');
+  assert.equal(r.imported[1].name, 'BTC');
+});
+
+test('importSheetValues: หัวคอลัมน์อยู่บรรทัดแรกเลย ก็ยังทำงาน', () => {
+  const r = importSheetValues([
+    ['Asset', 'Quantity', 'Cost'],
+    ['AAPL', '10', '18000'],
+  ]);
+  assert.equal(r.headerOk, true);
+  assert.equal(r.imported.length, 1);
+});
+
+test('importSheetValues: ไม่มีคอลัมน์ Asset/Cost ใน 15 แถวแรก → headerOk=false', () => {
+  const r = importSheetValues([['สรุป'], ['ยอดรวม', '123']]);
+  assert.equal(r.headerOk, false);
 });

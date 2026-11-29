@@ -3,7 +3,7 @@
 import { auth } from '@/auth.ts';
 import { getGoogleAccessToken } from '@/lib/googleLink.ts';
 import { parseSheetRef, readSheetValues } from '@/lib/sheetsRead.ts';
-import { importSheetRows } from '@/lib/import.ts';
+import { importSheetValues } from '@/lib/import.ts';
 import { draftToDisplayAsset } from '@/lib/asset.ts';
 import { insertHolding, resolveUserKey, supabaseConfigured } from '@/lib/supabase.ts';
 
@@ -43,13 +43,13 @@ export async function POST(req: Request): Promise<Response> {
   }
   if (values.length < 2) return Response.json({ ok: false, reason: 'ชีตว่างหรือไม่มีข้อมูล' }, { status: 422 });
 
-  const [header, ...rows] = values;
-  const result = importSheetRows(header, rows);
+  const result = importSheetValues(values); // สแกนหาแถวหัวคอลัมน์จริง (ข้ามแถว title/แบนเนอร์)
   if (!result.headerOk) {
-    console.error('[import/sheet] header mismatch · หัวที่เจอ:', JSON.stringify(header));
+    console.error('[import/sheet] header not found · 5 แถวแรก:', JSON.stringify(values.slice(0, 5)));
+    const firstFilled = (values.find((r) => r.some(Boolean)) ?? []).filter(Boolean).join(', ');
     return Response.json({
       ok: false,
-      reason: `${result.errors[0]?.message ?? 'หัวตารางไม่ตรงรูปแบบ'} · หัวที่เจอ: ${header.filter(Boolean).join(', ') || '(แถวแรกว่าง)'}`,
+      reason: `${result.errors[0]?.message ?? 'หัวตารางไม่ตรงรูปแบบ'} · หัวที่เจอ: ${firstFilled || '(ว่าง)'}`,
       ...result,
     }, { status: 422 });
   }
