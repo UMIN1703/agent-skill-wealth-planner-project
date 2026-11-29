@@ -39,6 +39,13 @@ export default function PrivacyPage() {
           ใช้ทำอะไร จัดเก็บที่ไหน และคุณมีสิทธิอะไรบ้าง เราเก็บข้อมูลเท่าที่จำเป็นต่อการให้บริการเท่านั้น
           และ <b style={{ color: 'var(--text)' }}>ไม่ขายข้อมูลของคุณ</b> ให้บุคคลที่สาม
         </p>
+        <div style={{
+          marginTop: 12, padding: '10px 12px', borderRadius: 10, fontSize: 12.5, lineHeight: 1.6, color: 'var(--muted)',
+          background: 'color-mix(in srgb, var(--loss) 10%, transparent)', border: '1px solid var(--loss)',
+        }}>
+          ⚠️ <b style={{ color: 'var(--text)' }}>ความเสี่ยงคริปโต:</b> สินทรัพย์ดิจิทัลมีความเสี่ยงสูงและผันผวนรุนแรง อาจสูญเสียเงินลงทุนทั้งหมด —
+          อ่านรายละเอียดใน <Link href="/terms" className="inlink">ข้อกำหนดการใช้งาน</Link>
+        </div>
 
         <Section n={1} title="ข้อมูลที่เราเก็บ">
           <ul style={{ margin: '0', paddingLeft: 18 }}>
