@@ -4,7 +4,7 @@
 // กด → เช็กว่าเชื่อม Google/Drive ไว้มั้ย (API คืน needLink) → ไม่เชื่อม = เปิด modal ยืนยันเชื่อม
 // สำเร็จ = โชว์ลิงก์ให้กดเอง (ไม่เปิดแท็บอัตโนมัติ เลี่ยง popup blocker)
 import { useState, useEffect, useRef } from 'react';
-import { FileSpreadsheet, Loader2, ExternalLink, X, FolderOpen } from 'lucide-react';
+import { ArrowUpFromLine, Loader2, ExternalLink, X, FolderOpen } from 'lucide-react';
 
 export default function ExportSheetButton() {
   const [busy, setBusy] = useState(false);
@@ -57,7 +57,7 @@ export default function ExportSheetButton() {
     <>
       <button type="button" className="icon-btn" onClick={run} disabled={busy}
         aria-label="ส่งออกเป็น Google Sheet" title="ส่งออกเป็น Google Sheet">
-        {busy ? <Loader2 size={18} className="spin" /> : <FileSpreadsheet size={18} />}
+        {busy ? <Loader2 size={18} className="spin" /> : <ArrowUpFromLine size={18} />}
       </button>
 
       {/* modal ยืนยันเชื่อม Google Drive */}

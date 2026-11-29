@@ -1,7 +1,7 @@
 // หน้าสินทรัพย์ (F001/F002) — รายการที่ถือปัจจุบัน แยกตามหมวด (เทียบแท็บ Assets ในชีต)
 // ยอดจริงจาก Supabase (CR-WPN-006) ผ่าน loadAssets · ยังไม่ตั้งค่า → พอร์ตเดโม
 import Link from 'next/link';
-import { FileUp } from 'lucide-react';
+import { ArrowDownToLine } from 'lucide-react';
 import { summarizePortfolio, marketValueTHB } from '@/lib/portfolio.ts';
 import { computeIncomePercent } from '@/lib/finance.ts';
 import AssetList, { type AssetRowData } from '@/components/AssetList.tsx';
@@ -27,7 +27,7 @@ export default async function AssetsPage() {
         <h1>สินทรัพย์</h1>
         <span className="topbar-actions">
           <ExportSheetButton />
-          <Link href="/import" className="icon-btn" aria-label="นำเข้าจากชีต"><FileUp size={18} /></Link>
+          <Link href="/import" className="icon-btn" aria-label="นำเข้าจากชีต"><ArrowDownToLine size={18} /></Link>
         </span>
       </div>
 

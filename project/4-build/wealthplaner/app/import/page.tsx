@@ -5,7 +5,7 @@
 // policy: รายงานแถวที่ผิด ไม่นำเข้าเงียบบางส่วน · สแกนหาแถวหัวคอลัมน์จริงเอง (ข้าม title)
 
 import { useState } from 'react';
-import { FileUp, AlertTriangle } from 'lucide-react';
+import { ArrowDownToLine, AlertTriangle } from 'lucide-react';
 
 type SheetPreview = { count: number; newCount: number; updateCount: number; errorCount: number; errors: { row: number; message: string }[]; sample: { name: string; type: string; quantity: number }[] };
 
@@ -53,7 +53,7 @@ export default function ImportPage() {
             {sheetBusy && !preview ? 'กำลังอ่าน…' : 'ตรวจสอบข้อมูล'}
           </button>
           <button type="button" className="btn-primary" disabled={sheetBusy || !preview || preview.count === 0} onClick={() => callSheet(true)}>
-            <FileUp size={18} /> ยืนยันนำเข้า{preview ? ` (${preview.count})` : ''}
+            <ArrowDownToLine size={18} /> ยืนยันนำเข้า{preview ? ` (${preview.count})` : ''}
           </button>
         </div>
         {sheetMsg && (
