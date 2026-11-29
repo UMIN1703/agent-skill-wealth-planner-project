@@ -9,3 +9,7 @@ out
 
 # TypeScript incremental build cache
 tsconfig.tsbuildinfo
+
+# Playwright a11y/visual QA
+test-results/
+playwright-report/

@@ -34,7 +34,7 @@ body {
   border-radius: var(--radius-control);
 }
 .bn-item .bn-ic { display: inline-flex; align-items: center; justify-content: center; }
-.bn-item.active { color: var(--brand); }
+.bn-item.active { color: var(--brand-light); }  /* อ่านได้บนพื้นเมนู (a11y contrast) */
 .bn-item.accent .bn-ic {
   width: 34px; height: 34px; border-radius: 50%;
   background: var(--accent); color: var(--ink);

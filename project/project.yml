@@ -129,7 +129,9 @@ build:
 
 quality:
   wcag: AA                    # ระดับที่ยึด
-  browsers: []                # เบราว์เซอร์และรุ่นที่รองรับ — TBD
+  browsers:                   # เบราว์เซอร์ที่รองรับ/ทดสอบ (axe a11y ผ่าน Playwright · CR follow-up QAR-005/D)
+    - Chromium/Chrome ล่าสุด (Desktop + mobile web / in-app LINE)
+    - Safari iOS ล่าสุด (เป้าหมายหลัก — ผู้ใช้เปิดผ่าน LINE บน iOS)
   design_reference: TBD — ต้องการ [ไฟล์แบบที่ใช้เทียบ]   # ไฟล์แบบที่ใช้เทียบ ถ้าไม่มีให้ระบุว่าไม่มี
 
 release:

@@ -10,6 +10,7 @@
   /* brand */
   --brand: #564CF8;
   --brand-strong: #4239E0;
+  --brand-light: #A78BFA;   /* ม่วงอ่าน-ได้บนพื้นเข้ม (nav active · contrast ≥4.5 สำหรับตัวเล็ก) */
   --brand-tint: #2B2A55;
   --accent: #C1FD42;
   --accent-strong: #AEE62F;
