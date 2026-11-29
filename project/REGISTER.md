@@ -36,6 +36,7 @@
 | CR-WPN-016 | Change request — rebalance อ่านพอร์ตจริง + ฟิลด์ symbol/ticker ต่อรายการ (ปิด 2 MAJOR จาก RVW-003/QAR-004) | 00 | อนุมัติแล้ว | 2026-11-24 |
 | CR-WPN-017 | Change request — หน้าข้อกำหนดการใช้งาน (/terms) + ลิงก์จาก login | 00 | อนุมัติแล้ว | 2026-11-24 |
 | CR-WPN-018 | Change request — LINE OA เป็นผู้ช่วย (สรุปพอร์ต text/Flex + เชื่อมบัญชี OA + ข้อสังเกต + แจ้งเตือน push) | 01 | อนุมัติแล้ว | 2026-11-28 |
+| CR-WPN-019 | Change request — บอทคุยอิสระใน LINE ด้วย Claude API (key-gated · ตอบจากพอร์ตจริง + disclaimer) | 00 | อนุมัติแล้ว | 2026-11-29 |
 | TST-WPN-001 | Test cases + traceability matrix — WealthPlanner | 00 | ร่าง | 2026-08-29 |
 | DSN-WPN-001 | ระบบออกแบบและข้อกำหนดหน้าจอ (Neon Dark) — WealthPlanner | 00 | ร่าง | 2026-08-31 |
 | QAR-WPN-001 | รายงานการประกันคุณภาพ (F001–F006) — WealthPlanner | 00 | ร่าง | 2026-09-19 |
@@ -138,3 +139,4 @@ skill `document-control`
 | 2026-11-29 | — (QA/a11y) | รัน + แก้ | หมวด D: ตั้ง Playwright + @axe-core → สแกน WCAG 2.2 AA 7 หน้าสาธารณะ/เดโม (/login,/privacy,/terms,/,/assets,/activity,/rebalance) · เจอ 1 serious = color-contrast ป้าย nav active (#564CF8 บน #181330 = 3.22) → แก้เป็น --brand-light #A78BFA (6.5:1) · re-run **7/7 ผ่าน 0 serious** · ปิด gap "ยังไม่รัน axe" จาก QAR-005 + browsers TBD ใน project.yml · script `npm run test:a11y` · commit —— |
 | 2026-11-29 | — (QA/a11y) | ขยาย | หมวด D ต่อ: ขยาย axe ครอบฟอร์ม /add + /import (9 หน้า · ผ่านหมด 0 serious) · เพิ่ม a11y ให้กราฟการเติบโต (aria-label แนวโน้ม% + <desc> เชิงคุณภาพ ไม่เผย ฿ เคารพ privacy) · visual-regression + axe หน้า login-gated = เลื่อน (baseline เปราะผูก env / ต้อง OAuth) · deploy b5438a90 |
 | 2026-11-29 | — (cosmetic) | กวาดชื่อ | หมวด F: กวาด "WealthPlaner"→"WealthPlanner" (W ใหญ่) ทั่วเอกสาร+คอมเมนต์โค้ด (54 ไฟล์) — cosmetic/spelling ไม่ใช่ substantive (ไม่ bump rev เอกสาร) · โดเมน `wealthplaner.pages.dev` + ชื่อโปรเจกต์ Cloudflare/npm `wealthplaner` (lowercase) คงไว้ · tsc สะอาด, 63 เทส · branch strategy: prod ผูก Cloudflare production branch = feature/F008-login-sso (ตั้งใจ · main เก็บเฉพาะ GitHub Actions workflow) — ไม่ restructure (เสี่ยง/ไม่คุ้ม) |
+| 2026-11-29 | CR-WPN-019 | สร้าง+อนุมัติ | Batch 5.6: บอทคุยอิสระใน LINE — lineBot.ts askPortfolioBot (Anthropic Messages API, raw HTTP edge, claude-opus-4-8 default) ตอบจากพอร์ตจริง (ราคาสด) · key-gated ANTHROPIC_API_KEY (ไม่ตั้ง=help เดิม) · system prompt กันคำแนะนำซื้อ/ขาย + disclaimer ทุกคำตอบ · tsc สะอาด, 63 เทส · deploy ec5aa790 · commit 9c78b46 |
