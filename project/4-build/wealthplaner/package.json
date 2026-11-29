@@ -12,7 +12,9 @@
     "build": "next build",
     "start": "next start",
     "test": "node --test src/lib/*.test.ts",
-    "test:a11y": "playwright test",
+    "test:e2e": "playwright test",
+    "test:a11y": "playwright test e2e/a11y.spec.ts",
+    "test:journey": "playwright test e2e/journey.spec.ts",
     "pages:build": "next-on-pages",
     "preview": "npm run pages:build && wrangler pages dev",
     "deploy": "npm run pages:build && wrangler pages deploy"

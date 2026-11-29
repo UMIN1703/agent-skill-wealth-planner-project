@@ -8,8 +8,8 @@ export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
 
 export default async function RebalancePage() {
-  const { assets, isDemo } = await loadAssets();
+  const { assets, isDemo, userKey } = await loadAssets();
   const alloc = categoryAllocation(assets);
   const totalTHB = summarizePortfolio(assets).totalTHB;
-  return <RebalanceForm alloc={alloc} totalTHB={totalTHB} isDemo={isDemo} />;
+  return <RebalanceForm alloc={alloc} totalTHB={totalTHB} isDemo={isDemo} loggedIn={!!userKey} />;
 }

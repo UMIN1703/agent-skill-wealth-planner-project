@@ -11,7 +11,7 @@ import { AllocationDonut } from '@/components/AllocationDonut.tsx';
 
 const pct = (n: number) => n.toFixed(1) + '%';
 
-export default function RebalanceForm({ alloc, totalTHB, isDemo }: { alloc: Allocation[]; totalTHB: number; isDemo: boolean }) {
+export default function RebalanceForm({ alloc, totalTHB, isDemo, loggedIn }: { alloc: Allocation[]; totalTHB: number; isDemo: boolean; loggedIn: boolean }) {
   // แสดงทั้งหมวดที่ถือจริง + 7 หมวดมาตรฐาน (จะได้ตั้งเป้าหมวดที่ยังไม่ถือได้) · เรียงตามความเสี่ยง
   const types = [...new Set([...alloc.map((a) => a.type), ...CATEGORY_RISK_ORDER])]
     .sort((a, b) => categoryRiskRank(a) - categoryRiskRank(b));
@@ -37,8 +37,9 @@ export default function RebalanceForm({ alloc, totalTHB, isDemo }: { alloc: Allo
   const differsFromPreset = riskLevel != null
     && targetsForRisk(riskLevel).some((t) => Number(target[t.category] || 0) !== t.percent);
 
-  // โหลด prefs → เป้าหมายที่บันทึก > โมเดลตามความเสี่ยง > โมเดลกลาง
+  // โหลด prefs → เป้าหมายที่บันทึก > โมเดลตามความเสี่ยง > โมเดลกลาง (ข้ามถ้ายังไม่ login · เลี่ยง 401)
   useEffect(() => {
+    if (!loggedIn) return;
     let alive = true;
     fetch('/api/prefs')
       .then((r) => (r.ok ? r.json() : null) as Promise<{ prefs?: { targets?: Record<string, number>; risk?: { level?: number } } } | null>)
