@@ -2,7 +2,7 @@
 // ฟีเจอร์จริง (แก้โปรไฟล์/แจ้งเตือน/ความเป็นส่วนตัว) เป็นงานถัดไป — ตอนนี้เป็นภาพตัวอย่าง
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { User, Bell, Settings, Shield, ShieldCheck, Link2, Scale, FileUp, ChevronRight } from 'lucide-react';
+import { User, Bell, Settings, Shield, ShieldCheck, Link2, Scale, ArrowDownToLine, ChevronRight } from 'lucide-react';
 import { auth } from '@/auth.ts';
 import { getPrefs, resolveUserKey } from '@/lib/supabase.ts';
 import LogoutButton from '@/components/LogoutButton.tsx';
@@ -26,7 +26,7 @@ export default async function ProfilePage() {
   const driveConnected = session.provider === 'google' && !!session.accessToken;
   const ROWS = [
     { Icon: Scale, label: 'ปรับสมดุลพอร์ต (Rebalance)', status: '', href: '/rebalance' },
-    { Icon: FileUp, label: 'นำเข้าจาก Google Sheet', status: '', href: '/import' },
+    { Icon: ArrowDownToLine, label: 'นำเข้าจาก Google Sheet', status: '', href: '/import' },
     { Icon: Settings, label: 'ตั้งค่าบัญชี', status: '', href: '/profile/account' },
     { Icon: Bell, label: 'การแจ้งเตือน', status: '', href: '/profile/notifications' },
     { Icon: Link2, label: 'เชื่อมบัญชี Google Drive', status: driveConnected ? 'เชื่อมแล้ว' : 'ยังไม่เชื่อม', href: '/profile/drive' },
