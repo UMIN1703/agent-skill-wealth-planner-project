@@ -31,9 +31,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       authorization: {
         params: {
           scope: GOOGLE_SCOPES,
-          access_type: 'offline', // ขอ refresh token (ได้ตอน consent ครั้งแรก)
-          // ไม่บังคับ prompt:'consent' → Google ขอ consent แค่ครั้งแรกครั้งเดียว
-          // ครั้งต่อไปข้ามให้ (ไม่โชว์หน้าเตือน unverified ซ้ำทุก login) · token หมดอายุ → re-login ได้ fresh token
+          access_type: 'offline', // ขอ refresh token
+          prompt: 'consent',      // บังคับให้ Google คืน refresh_token "ทุกครั้ง" — ถ้าไม่ใส่ จะได้แค่ครั้งแรก
+          // → JWT refresh ต่ออายุ Google token เองได้ตลอด (ไม่งั้น token ตายใน ~1 ชม. แล้ว Drive/Sheets 401)
+          // trade-off: หน้า consent โผล่ทุก login จน submit Google OAuth verification (Batch 6) เสร็จ
         },
       },
     }),

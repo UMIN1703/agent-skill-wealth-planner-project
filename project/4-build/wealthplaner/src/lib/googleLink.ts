@@ -96,7 +96,8 @@ export async function getGoogleAccessToken(lineUserId: string): Promise<string |
   const raw = await k.get(linkKey(lineUserId));
   if (!raw) return null;
   let link = JSON.parse(raw) as GoogleLink;
-  if (Date.now() > link.expires_at - 60_000) { // ใกล้หมดอายุ → refresh แล้วเก็บกลับ
+  // refresh เมื่อใกล้หมดอายุ · เผื่อ expires_at เพี้ยน/เก่า → ถ้ามี refresh_token ก็ refresh เสมอให้ชัวร์ (token สด)
+  if (link.refresh_token || Date.now() > link.expires_at - 60_000) {
     link = await refreshLink(link);
     await k.put(linkKey(lineUserId), JSON.stringify(link));
   }
