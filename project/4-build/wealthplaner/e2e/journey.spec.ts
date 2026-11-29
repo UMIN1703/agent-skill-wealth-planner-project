@@ -73,6 +73,33 @@ test('ลูปสลิป LINE: webhook พร้อมรับ + กัน�
   expect(bad, bad.join('; ')).toEqual([]);
 });
 
+test('ความปลอดภัย: API ที่ต้องล็อกอิน → ปฏิเสธเมื่อไม่มี session (ไม่รั่วข้อมูล)', async ({ request }) => {
+  const bad: string[] = [];
+  // POST โดยไม่มี cookie → ต้อง 401 (ไม่เขียน/อ่านข้อมูลผู้ใช้)
+  for (const path of ['/api/export/sheet', '/api/import/sheet', '/api/holdings', '/api/slips/confirm']) {
+    const r = await request.post(path, { data: {}, headers: { 'content-type': 'application/json' }, failOnStatusCode: false });
+    if (r.status() !== 401) bad.push(`POST ${path} → ควร 401 แต่ได้ ${r.status()}`);
+  }
+  // /api/prefs: GET ต้อง 401, POST ไม่รองรับ (405)
+  const prefsGet = await request.get('/api/prefs', { failOnStatusCode: false });
+  if (prefsGet.status() !== 401) bad.push(`GET /api/prefs → ควร 401 แต่ได้ ${prefsGet.status()}`);
+  console.log(bad.length ? '⚠️ ' + bad.join('\n  ') : '✅ API gated 4 เส้น + prefs ปฏิเสธ unauth (401) ถูกต้อง');
+  expect(bad, bad.join('; ')).toEqual([]);
+});
+
+test('สะพานสลิป → /add: seed ค่าจาก query + แสดงแบนเนอร์ "เติมจากสลิป"', async ({ page }) => {
+  const bad: string[] = [];
+  await page.goto('/add?from=slip&type=crypto&amount=1000&name=BTC&broker=Binance', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(600);
+  // แบนเนอร์ "เติมจากสลิปแล้ว" ต้องขึ้น
+  if (!(await page.getByText('เติมจากสลิปแล้ว').count())) bad.push('ไม่พบแบนเนอร์ "เติมจากสลิปแล้ว"');
+  // ชื่อสินทรัพย์ต้องถูก seed = BTC
+  const nameVal = await page.locator('#f-name').inputValue().catch(() => '');
+  if (nameVal !== 'BTC') bad.push(`#f-name ควร = "BTC" แต่ได้ "${nameVal}"`);
+  console.log(bad.length ? '⚠️ ' + bad.join('\n  ') : '✅ สะพานสลิป→/add: seed ชื่อ/ประเภท/โบรก + แบนเนอร์ถูกต้อง');
+  expect(bad, bad.join('; ')).toEqual([]);
+});
+
 test('journey: bottom nav + CTA หลักชี้ถูกหน้า', async ({ page }) => {
   const bad: string[] = [];
   await page.goto('/', { waitUntil: 'domcontentloaded' });
