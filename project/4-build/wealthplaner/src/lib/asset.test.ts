@@ -94,3 +94,27 @@ test('draftToDisplayAsset ปฏิเสธร่างที่ยังไม
   assert.throws(() => draftToDisplayAsset({ ...valid, quantity: null }));
   assert.throws(() => draftToDisplayAsset({ ...valid, type: '' }));
 });
+
+// Regression guard (CR-WPN-021) — /api/slips/confirm สร้าง AssetDraft จากสลิปแล้วเรียก validateAssetDraft
+// SlipReview จึง "ต้อง" บังคับ name + type + quantity ให้ตรง (เคย drift: UI บอก optional แต่ server บังคับ → 422)
+test('slip→portfolio draft: ขาด name/type/quantity ต้องถูกปฏิเสธ (UI ต้อง mirror เงื่อนไขนี้)', () => {
+  // จำลองสิ่งที่ confirm สร้างเมื่อผู้ใช้กรอกเฉพาะยอด/วันที่/หมวด แต่เว้นชื่อ-จำนวน-ประเภท
+  const slipOnly: AssetDraft = {
+    name: '', type: '', quantity: null, costPrice: 12.5, currentPrice: null,
+    category: '', taxBucket: '', brokerChannel: 'manual', note: '',
+  };
+  const r = validateAssetDraft(slipOnly);
+  assert.equal(r.ok, false);
+  const fields = r.ok ? [] : r.errors.map((e) => e.field);
+  assert.ok(fields.includes('name'), 'ต้องบังคับ name');
+  assert.ok(fields.includes('type'), 'ต้องบังคับ type');
+  assert.ok(fields.includes('quantity'), 'ต้องบังคับ quantity');
+});
+
+test('slip→portfolio draft: กรอก name+type+quantity (brokerChannel=manual) → ผ่าน', () => {
+  const ok: AssetDraft = {
+    name: 'NVDA', type: 'global_stock', quantity: 3, costPrice: 1000, currentPrice: null,
+    category: '', taxBucket: '', brokerChannel: 'manual', note: 'from slip',
+  };
+  assert.equal(validateAssetDraft(ok).ok, true);
+});
