@@ -23,10 +23,10 @@ export default function ImportPage() {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: sheetUrl, commit }),
       });
-      const d = (await r.json()) as { ok: boolean; preview?: boolean; reason?: string; needReauth?: boolean } & Partial<SheetPreview> & { inserted?: number };
+      const d = (await r.json()) as { ok: boolean; preview?: boolean; reason?: string; needReauth?: boolean } & Partial<SheetPreview> & { inserted?: number; updated?: number };
       if (!d.ok) { setPreview(null); setSheetMsg({ kind: 'error', text: d.reason ?? 'นำเข้าไม่สำเร็จ', reauth: d.needReauth }); }
       else if (d.preview) { setPreview({ count: d.count ?? 0, errorCount: d.errorCount ?? 0, errors: d.errors ?? [], sample: d.sample ?? [] }); setSheetMsg({ kind: 'ok', text: `พบ ${d.count ?? 0} รายการพร้อมนำเข้า${d.errorCount ? ` · ข้าม ${d.errorCount} แถว` : ''}` }); }
-      else { setPreview(null); setSheetMsg({ kind: 'ok', text: `นำเข้าสำเร็จ ${d.inserted ?? 0} รายการ${d.errorCount ? ` · ข้าม ${d.errorCount}` : ''} — ดูที่หน้าพอร์ต` }); }
+      else { setPreview(null); setSheetMsg({ kind: 'ok', text: `สำเร็จ · เพิ่มใหม่ ${d.inserted ?? 0} · อัปเดต ${d.updated ?? 0} รายการ${d.errorCount ? ` · ข้าม ${d.errorCount}` : ''} — ดูที่หน้าพอร์ต` }); }
     } catch { setSheetMsg({ kind: 'error', text: 'เครือข่ายขัดข้อง ลองใหม่' }); }
     finally { setSheetBusy(false); }
   }
@@ -69,7 +69,7 @@ export default function ImportPage() {
             {preview.errors.map((e, i) => <p className="err-row" key={'e' + i}><AlertTriangle size={13} /> {e.message}</p>)}
           </div>
         )}
-        <p className="note-muted">ต้องเข้าสู่ระบบด้วย Google (หรือเชื่อม Google) + แชร์สิทธิ์อ่านชีต · ระบบหาแถวหัวคอลัมน์เอง แล้ว map Category/Sub-type/Asset/Quantity/Cost/Current Value/Note/Tax Bucket</p>
+        <p className="note-muted">ต้องเข้าสู่ระบบด้วย Google (หรือเชื่อม Google) + แชร์สิทธิ์อ่านชีต · ระบบหาแถวหัวคอลัมน์เอง แล้ว map Category/Sub-type/Asset/Quantity/Cost/Current Value/Note/Tax Bucket · <strong>นำเข้าซ้ำได้</strong> — รายการชื่อเดิมจะถูกอัปเดตทับ ไม่สร้างซ้ำ</p>
       </section>
     </main>
   );
