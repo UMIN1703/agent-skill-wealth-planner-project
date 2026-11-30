@@ -30,10 +30,11 @@ export async function PATCH(req: Request): Promise<Response> {
   if (p.quantity !== undefined && !(p.quantity > 0)) return Response.json({ ok: false, reason: 'จำนวนต้องมากกว่า 0' }, { status: 422 });
   if (p.costPrice !== undefined && p.costPrice < 0) return Response.json({ ok: false, reason: 'ต้นทุนต้องไม่ติดลบ' }, { status: 422 });
   if (p.currentPrice != null && p.currentPrice < 0) return Response.json({ ok: false, reason: 'ราคาปัจจุบันต้องไม่ติดลบ' }, { status: 422 });
-  // สกุลเงินเปลี่ยน → ดึงเรตราคากลางมาเก็บเป็น fxToThb (THB=1 · ดึงไม่ได้ = คงเรตเดิม)
+  // สกุลเงินเปลี่ยน → ดึงเรตราคากลางมาเก็บเป็น fxToThb (THB=1) · ดึงไม่ได้ = ปฏิเสธ (กันค่า/กำไรหลอก)
   if (p.currency !== undefined) {
     const fx = await getFxToThb(p.currency);
-    if (fx) p.fxToThb = fx;
+    if (!fx) return Response.json({ ok: false, reason: `ดึงอัตราแลกเปลี่ยน ${p.currency}→THB ไม่ได้ ลองใหม่อีกครั้ง` }, { status: 503 });
+    p.fxToThb = fx;
   }
   try {
     await updateHolding(u.userKey, body.id, p);
@@ -86,9 +87,11 @@ export async function POST(req: Request): Promise<Response> {
   try {
     const asset = draftToDisplayAsset(body.draft);
     // ต่างสกุล (เช่น เงินสด USD) → เรตแปลง = ราคากลางล่าสุด (THB ไม่ต้องแปลง)
+    // ดึงเรตไม่ได้ → ปฏิเสธ (อย่าเก็บ fxToThb=1 ซึ่งทำให้มูลค่า/กำไรหลอก)
     if (asset.currency) {
       const fx = await getFxToThb(asset.currency);
-      if (fx) asset.fxToThb = fx;
+      if (!fx) return Response.json({ ok: false, reason: `ดึงอัตราแลกเปลี่ยน ${asset.currency}→THB ไม่ได้ ลองใหม่อีกครั้ง` }, { status: 503 });
+      asset.fxToThb = fx;
     }
     await insertHolding(userKey, { ...asset, source: body.source === 'slip' ? 'slip' : 'manual' });
     return Response.json({ ok: true });
