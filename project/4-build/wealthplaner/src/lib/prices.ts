@@ -100,3 +100,21 @@ export async function getStockQuotesUsd(symbols: string[]): Promise<Record<strin
   }
   return out;
 }
+
+/** ราคาหุ้นไทย (SET) จาก Yahoo Finance `<SYM>.BK` — คืนราคาเป็น "บาท" · ไม่ต้อง key
+ *  ⚠️ แหล่งไม่เป็นทางการ (ToS ไม่ชัด · อาจเปลี่ยน/บล็อก) → best-effort, ล้มเหลว = ข้าม symbol นั้น (fallback ราคาที่กรอก) */
+export async function getThaiStockQuotes(symbols: string[]): Promise<Record<string, number>> {
+  const uniq = [...new Set(symbols.map((s) => s.trim().toUpperCase()).filter(Boolean))].slice(0, 20);
+  const out: Record<string, number> = {};
+  await Promise.all(uniq.map(async (sym) => {
+    const d = await jget(
+      `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}.BK?interval=1d&range=1d`,
+      REVALIDATE_PRICE,
+      { headers: { 'User-Agent': 'Mozilla/5.0' } },
+    ) as { chart?: { result?: { meta?: { regularMarketPrice?: number; currency?: string } }[] } } | null;
+    const meta = d?.chart?.result?.[0]?.meta;
+    const p = meta?.regularMarketPrice;
+    if (typeof p === 'number' && p > 0 && (meta?.currency ?? 'THB').toUpperCase() === 'THB') out[sym] = p;
+  }));
+  return out;
+}

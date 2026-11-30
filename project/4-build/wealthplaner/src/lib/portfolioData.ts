@@ -4,11 +4,12 @@
 import { auth } from '@/auth.ts';
 import { listHoldings, resolveUserKey } from '@/lib/supabase.ts';
 import { sampleAssets, type DisplayAsset } from '@/data/sampleAssets.ts';
-import { getUsdThb, getFxRatesToThb, getCryptoPrices, getStockQuotesUsd, cryptoSymbolFromName } from '@/lib/prices.ts';
+import { getUsdThb, getFxRatesToThb, getCryptoPrices, getStockQuotesUsd, getThaiStockQuotes, cryptoSymbolFromName } from '@/lib/prices.ts';
 
 const isUsd = (a: DisplayAsset) => (a.currency ?? '').toUpperCase() === 'USD';
 const isCrypto = (a: DisplayAsset) => a.category === 'คริปโต' || a.type === 'คริปโต';
 const isForeignStock = (a: DisplayAsset) => a.category === 'หุ้นต่างประเทศ' || (a.type ?? '').includes('ตปท');
+const isThaiStock = (a: DisplayAsset) => a.category === 'หุ้นไทย' || a.type === 'หุ้นไทย';
 
 /** เดา ticker หุ้นจากชื่อ (คอนเซอร์เวทีฟ) — ตัวพิมพ์ใหญ่ 1–5 ตัวติดกัน · ไม่พบ → null */
 function tickerFromName(name: string): string | null {
@@ -25,14 +26,16 @@ const stockSymOf = (a: DisplayAsset) => (a.symbol?.trim().toUpperCase() || ticke
 export async function applyLivePrices(assets: DisplayAsset[]): Promise<{ assets: DisplayAsset[]; usdThb: number | null }> {
   const cryptoSyms = assets.filter(isCrypto).map(cryptoSymOf).filter((s): s is string => !!s);
   const stockSyms = assets.filter(isForeignStock).map(stockSymOf).filter((s): s is string => !!s);
+  const thaiSyms = assets.filter(isThaiStock).map(stockSymOf).filter((s): s is string => !!s); // ใช้ symbol/ticker (ชื่อไทยเดาไม่ได้)
   // สกุลต่างชาติที่ไม่ใช่ USD (USD ใช้ usdThb อยู่แล้ว) → ดึงเรตสดครั้งเดียว ให้มูลค่าแปลงสด (เงินสด/เงินสำรอง EUR/JPY/…)
   const otherFx = [...new Set(assets.map((a) => (a.currency ?? '').toUpperCase()).filter((c) => c && c !== 'THB' && c !== 'USD'))];
 
-  const [usdThb, cryptoPrices, stockQuotes, fxRates] = await Promise.all([
+  const [usdThb, cryptoPrices, stockQuotes, fxRates, thaiQuotes] = await Promise.all([
     getUsdThb(),
     cryptoSyms.length ? getCryptoPrices(cryptoSyms) : Promise.resolve({} as Record<string, { usd: number; thb: number }>),
     stockSyms.length ? getStockQuotesUsd(stockSyms) : Promise.resolve({} as Record<string, number>),
     otherFx.length ? getFxRatesToThb(otherFx) : Promise.resolve({} as Record<string, number>),
+    thaiSyms.length ? getThaiStockQuotes(thaiSyms) : Promise.resolve({} as Record<string, number>),
   ]);
 
   const out = assets.map((a) => {
@@ -54,6 +57,10 @@ export async function applyLivePrices(assets: DisplayAsset[]): Promise<{ assets:
       const sym = stockSymOf(a);
       const q = sym ? stockQuotes[sym] : undefined;
       if (q != null) { copy.marketPrice = q; if (usdThb) copy.valueFx = usdThb; copy.priceLive = true; } // Finnhub = USD
+    } else if (isThaiStock(a)) {
+      const sym = stockSymOf(a);
+      const q = sym ? thaiQuotes[sym] : undefined;
+      if (q != null) { copy.marketPrice = q; copy.valueFx = 1; copy.priceLive = true; } // Yahoo .BK = ราคาบาทตรง
     }
     return copy;
   });
