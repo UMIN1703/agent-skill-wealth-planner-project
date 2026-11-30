@@ -198,6 +198,25 @@ function AddAssetInner() {
           </select>
         </Field>
 
+        <div className="row2">
+          <Field id="f-cat" label="หมวด (ไม่บังคับ)">
+            <select id="f-cat" className="input" value={draft.category} onChange={(e) => set('category', e.target.value as AssetCategory | '')}>
+              <option value="">— อัตโนมัติตามประเภท —</option>
+              {(Object.keys(ASSET_CATEGORY_LABELS) as AssetCategory[]).map((c) => (
+                <option key={c} value={c}>{ASSET_CATEGORY_LABELS[c]}</option>
+              ))}
+            </select>
+          </Field>
+          <Field id="f-tax" label="สิทธิลดหย่อน (ไม่บังคับ)">
+            <select id="f-tax" className="input" value={draft.taxBucket} onChange={(e) => set('taxBucket', e.target.value as TaxBucket | '')}>
+              <option value="">— อัตโนมัติตามประเภท —</option>
+              {(Object.keys(TAX_BUCKET_LABELS) as TaxBucket[]).map((t) => (
+                <option key={t} value={t}>{TAX_BUCKET_LABELS[t]}</option>
+              ))}
+            </select>
+          </Field>
+        </div>
+
         {isCashLike ? (
           <div className="row2">
             <Field id="f-cost" label="จำนวนเงิน" error={errFor('costPrice')}>
@@ -232,25 +251,6 @@ function AddAssetInner() {
           </div>
         )}
         {isCashLike && <p className="note-muted" style={{ margin: '-4px 0 0' }}>เงินสดไม่ต้องระบุหน่วย · อัตราแลกเปลี่ยนดึงจากราคากลางอัตโนมัติ (THB = ไม่แปลง)</p>}
-
-        <div className="row2">
-          <Field id="f-cat" label="หมวด (ไม่บังคับ)">
-            <select id="f-cat" className="input" value={draft.category} onChange={(e) => set('category', e.target.value as AssetCategory | '')}>
-              <option value="">— อัตโนมัติตามประเภท —</option>
-              {(Object.keys(ASSET_CATEGORY_LABELS) as AssetCategory[]).map((c) => (
-                <option key={c} value={c}>{ASSET_CATEGORY_LABELS[c]}</option>
-              ))}
-            </select>
-          </Field>
-          <Field id="f-tax" label="สิทธิลดหย่อน (ไม่บังคับ)">
-            <select id="f-tax" className="input" value={draft.taxBucket} onChange={(e) => set('taxBucket', e.target.value as TaxBucket | '')}>
-              <option value="">— อัตโนมัติตามประเภท —</option>
-              {(Object.keys(TAX_BUCKET_LABELS) as TaxBucket[]).map((t) => (
-                <option key={t} value={t}>{TAX_BUCKET_LABELS[t]}</option>
-              ))}
-            </select>
-          </Field>
-        </div>
 
         {!isCashLike && (
           <Field id="f-cur" label="ราคาปัจจุบัน (บาท/หน่วย) — ไม่บังคับ" error={errFor('currentPrice')}>
