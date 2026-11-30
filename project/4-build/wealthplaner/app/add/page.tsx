@@ -16,6 +16,7 @@ import {
   ASSET_TYPE_LABELS,
   ASSET_CATEGORY_LABELS,
   TAX_BUCKET_LABELS,
+  CURRENCIES,
   type AssetDraft,
   type AssetType,
   type AssetCategory,
@@ -26,7 +27,6 @@ import { sampleAssets, type DisplayAsset } from '@/data/sampleAssets.ts';
 import { marketValueTHB } from '@/lib/portfolio.ts';
 
 const BROKERS = ['SCBS', 'KBank', 'IBKR', 'Bualuang', 'manual'];
-const CURRENCIES = ['THB', 'USD', 'EUR', 'JPY', 'GBP', 'CNY', 'SGD'];
 const baht = (n: number) => '฿' + new Intl.NumberFormat('th-TH', { maximumFractionDigits: 0 }).format(Math.round(n));
 
 const emptyDraft: AssetDraft = { name: '', type: '', quantity: null, costPrice: null, currentPrice: null, category: '', taxBucket: '', brokerChannel: '', note: '', symbol: '', currency: 'THB' };

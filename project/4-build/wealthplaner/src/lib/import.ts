@@ -127,12 +127,24 @@ function taxFromCell(s: string): TaxBucket | '' {
   return ''; // N/A, Direct, สหกรณ์ ฯลฯ → ไม่มีสิทธิลดหย่อน
 }
 
+// คีย์เวิร์ดหัวคอลัมน์ (ไทย/อังกฤษ · ใช้ร่วมกันระหว่าง "หาแถวหัว" กับ "map คอลัมน์" — แก้ที่เดียว)
+const COL_KW = {
+  category: ['category', 'หมวด'],
+  subtype: ['sub-type', 'subtype', 'ชนิด', 'ประเภท'],
+  name: ['asset', 'ticker', 'ชื่อ', 'หลักทรัพย์'],
+  quantity: ['quantity', 'จำนวน', 'qty'],
+  cost: ['cost', 'ต้นทุน'],
+  current: ['current', 'มูลค่าปัจจุบัน', 'value'],
+  note: ['note', 'หมายเหตุ', 'โน้ต'],
+  tax: ['tax', 'ลดหย่อน'],
+} as const;
+
 /** map ทั้งตารางจากชีตพอร์ตจริง → AssetDraft (ต้นทุน/ราคา = total ÷ จำนวน · เงินสด/ประกันไม่มีหน่วย → 1) */
 /** ชีตจริงมักมีแถว title/แบนเนอร์ก่อนหัวคอลัมน์ → สแกน 15 แถวแรกหาแถวที่มีทั้งคอลัมน์ Asset/Ticker และ Cost */
 export function importSheetValues(values: string[][]): ImportResult {
   const hasCols = (row: string[]) => {
-    const has = (...kw: string[]) => row.some((h) => { const x = (h ?? '').toLowerCase().trim(); return kw.some((k) => x.includes(k)); });
-    return has('asset', 'ticker', 'ชื่อ', 'หลักทรัพย์') && has('cost', 'ต้นทุน');
+    const has = (kw: readonly string[]) => row.some((h) => { const x = (h ?? '').toLowerCase().trim(); return kw.some((k) => x.includes(k)); });
+    return has(COL_KW.name) && has(COL_KW.cost);
   };
   const hi = values.slice(0, 15).findIndex(hasCols);
   if (hi < 0) {
@@ -142,19 +154,19 @@ export function importSheetValues(values: string[][]): ImportResult {
 }
 
 export function importSheetRows(header: string[], rows: string[][]): ImportResult {
-  const find = (...kw: string[]) => header.findIndex((h) => {
+  const find = (kw: readonly string[]) => header.findIndex((h) => {
     const x = h.toLowerCase().trim();
     return kw.some((k) => x.includes(k));
   });
   const col = {
-    category: find('category', 'หมวด'),
-    subtype: find('sub-type', 'subtype', 'ชนิด', 'ประเภท'),
-    name: find('asset', 'ticker', 'ชื่อ', 'หลักทรัพย์'),
-    quantity: find('quantity', 'จำนวน', 'qty'),
-    cost: find('cost', 'ต้นทุน'),
-    current: find('current', 'มูลค่าปัจจุบัน', 'value'),
-    note: find('note', 'หมายเหตุ', 'โน้ต'),
-    tax: find('tax', 'ลดหย่อน'),
+    category: find(COL_KW.category),
+    subtype: find(COL_KW.subtype),
+    name: find(COL_KW.name),
+    quantity: find(COL_KW.quantity),
+    cost: find(COL_KW.cost),
+    current: find(COL_KW.current),
+    note: find(COL_KW.note),
+    tax: find(COL_KW.tax),
   };
   if (col.name < 0 || col.cost < 0) {
     return { headerOk: false, imported: [], errors: [{ row: 0, message: 'ไม่พบคอลัมน์ Asset/Ticker หรือ Cost — ตรวจหัวตารางในชีต' }] };

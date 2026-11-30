@@ -8,6 +8,7 @@ import { Pencil, Trash2, Check, X, ChevronRight } from 'lucide-react';
 import { Delta } from './Delta.tsx';
 import Amount from './Amount.tsx';
 import { categoryRiskRank } from '@/lib/portfolio.ts';
+import { CURRENCIES } from '@/lib/asset.ts';
 
 export type AssetRowData = {
   id?: string; name: string; broker: string; group: string;
@@ -15,8 +16,6 @@ export type AssetRowData = {
   valueTHB: number; pct: number | null; stale: boolean; priceLive?: boolean;
   isCashLike?: boolean; currency?: string;
 };
-
-const CURRENCIES = ['THB', 'USD', 'EUR', 'JPY', 'GBP', 'CNY', 'SGD'];
 
 const fmt = (n: number) => new Intl.NumberFormat('th-TH', { maximumFractionDigits: 0 }).format(Math.round(n));
 

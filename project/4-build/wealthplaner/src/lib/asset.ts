@@ -30,6 +30,9 @@ export type AssetDraft = {
   currency?: string;     // สกุลเงิน (ไม่บังคับ · ดีฟอลต์ THB) — ใช้กับเงินสดต่างสกุล, FX ดึงราคากลาง (CR-WPN-022)
 };
 
+/** สกุลเงินที่เลือกได้ในฟอร์มเงินสด/เงินสำรอง (THB ก่อน · frankfurter รองรับทั้งหมด) */
+export const CURRENCIES = ['THB', 'USD', 'EUR', 'JPY', 'GBP', 'CNY', 'SGD'] as const;
+
 export type FieldError = { field: keyof AssetDraft; message: string };
 export type ValidationResult =
   | { ok: true }
