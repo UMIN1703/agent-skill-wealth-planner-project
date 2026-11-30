@@ -13,7 +13,7 @@ import { applyLivePrices } from '@/lib/portfolioData.ts';
 import { targetsForRisk } from '@/lib/portfolio.ts';
 import { buildPortfolioFlex, buildPortfolioSummaryText, isSummaryRequest } from '@/lib/lineSummary.ts';
 import { getOaLink } from '@/lib/oaLink.ts';
-import { botConfigured, askPortfolioBot } from '@/lib/lineBot.ts';
+import { botConfigured, askPortfolioBot, checkBotRate, getBotMemory, appendBotMemory } from '@/lib/lineBot.ts';
 
 export const runtime = 'edge';
 
@@ -118,14 +118,22 @@ export async function POST(req: Request): Promise<Response> {
         } else if (userId && botConfigured()) {
           // ข้อความอิสระ → บอทคุยด้วย Claude จากพอร์ตจริง (Batch 5.6) · ไม่มี key = ข้าม
           const linked = await getOaLink(userId);
-          const raw = await listHoldings(linked ?? `line:${userId}`);
-          const ctx = raw && raw.length > 0
-            ? buildPortfolioSummaryText((await applyLivePrices(raw)).assets)
-            : 'ผู้ใช้ยังไม่มีรายการในพอร์ต';
-          const answer = await askPortfolioBot(text, ctx);
-          await replyLineText(token, event.replyToken, answer
-            ? answer + '\n\n* ข้อมูลเชิงการศึกษา ไม่ใช่คำแนะนำการลงทุน'
-            : 'ตอบไม่ได้ตอนนี้ ลองใหม่อีกครั้ง 🙏 (หรือพิมพ์ "สรุปพอร์ต")');
+          const botKey = linked ?? `line:${userId}`;
+          const rate = await checkBotRate(botKey); // จำกัดต่อวัน กันค่าใช้จ่ายพุ่ง (CR-WPN-023 2.3)
+          if (!rate.allowed) {
+            await replyLineText(token, event.replyToken, 'วันนี้ถามบอทครบจำนวนแล้ว 🙏 ลองใหม่พรุ่งนี้ หรือพิมพ์ "สรุปพอร์ต" เพื่อดูพอร์ตได้ตลอด');
+          } else {
+            const raw = await listHoldings(botKey);
+            const ctx = raw && raw.length > 0
+              ? buildPortfolioSummaryText((await applyLivePrices(raw)).assets)
+              : 'ผู้ใช้ยังไม่มีรายการในพอร์ต';
+            const history = await getBotMemory(botKey); // จำบทสนทนา ~3 รอบล่าสุด
+            const answer = await askPortfolioBot(text, ctx, history);
+            await replyLineText(token, event.replyToken, answer
+              ? answer + '\n\n* ข้อมูลเชิงการศึกษา ไม่ใช่คำแนะนำการลงทุน'
+              : 'ตอบไม่ได้ตอนนี้ ลองใหม่อีกครั้ง 🙏 (หรือพิมพ์ "สรุปพอร์ต")');
+            if (answer) await appendBotMemory(botKey, text, answer);
+          }
         } else {
           await replyLineText(token, event.replyToken,
             'พิมพ์ "สรุปพอร์ต" เพื่อดูสรุปพอร์ตของคุณ 📊\nหรือส่งรูปสลิปเพื่อบันทึกรายการ 📸');
