@@ -11,6 +11,7 @@ import { targetsForRisk } from '@/lib/portfolio.ts';
 import { buildPortfolioFlex } from '@/lib/lineSummary.ts';
 import { listOaLinks } from '@/lib/oaLink.ts';
 import { pushLineFlex, pushLineButtons } from '@/lib/lineApi.ts';
+import { getReminderState, patchReminderState, rebalanceDue, riskDue, todayISO } from '@/lib/reminders.ts';
 
 export const runtime = 'edge';
 
@@ -34,10 +35,18 @@ async function handle(req: Request): Promise<Response> {
   for (const { messagingUserId: uid, portfolioKey: key } of links) {
     try {
       if (type === 'risk') {
-        // ไม่พึ่งพอร์ต — เตือนทบทวนความเสี่ยงได้ทุกคนที่เชื่อมบัญชี
+        // ครบรอบรายบุคคล: เตือนเฉพาะคนที่ประเมินมาแล้ว ≥1 ปี (ไม่กวนคนเพิ่งทำ)
+        const st = await getReminderState(key);
+        if (!st.riskAssessedAt) { // ผู้ใช้เดิมที่เคยประเมินก่อนมีฟีเจอร์ → เริ่มนับวันนี้
+          const prefs = await getPrefs(key);
+          if (prefs?.risk) await patchReminderState(key, { riskAssessedAt: todayISO() });
+          skipped++; continue;
+        }
+        if (!riskDue(st)) { skipped++; continue; }
         await pushLineButtons(token, uid,
           '🛡️ ครบรอบ 1 ปีแล้ว — ทบทวนแบบประเมินความเสี่ยงของคุณ เพื่อให้สัดส่วนเป้าหมายยังเหมาะกับคุณ',
           [{ label: '🛡️ ทำแบบประเมิน', uri: `${base}/profile/risk` }]);
+        await patchReminderState(key, { remindedRiskAt: todayISO() });
         pushed++;
         continue;
       }
@@ -46,10 +55,19 @@ async function handle(req: Request): Promise<Response> {
       if (!raw || raw.length === 0) { skipped++; continue; } // พอร์ตว่าง → ไม่กวน
 
       if (type === 'rebalance') {
+        // ครบรอบรายบุคคล: เตือนเฉพาะคนที่ตั้งเป้าหมายมาแล้ว ≥6 เดือน
+        const st = await getReminderState(key);
+        if (!st.rebalancedAt) { // ผู้ใช้เดิมที่เคยตั้งเป้าก่อนมีฟีเจอร์ → เริ่มนับวันนี้
+          const prefs = await getPrefs(key);
+          if (prefs?.targets) await patchReminderState(key, { rebalancedAt: todayISO() });
+          skipped++; continue;
+        }
+        if (!rebalanceDue(st)) { skipped++; continue; }
         await pushLineButtons(token, uid,
           '⚖️ ครบรอบ 6 เดือน — ถึงเวลาตรวจสัดส่วนพอร์ตและปรับสมดุล (rebalance)',
           [{ label: '⚖️ ปรับพอร์ต', uri: `${base}/rebalance` }, { label: '📊 ดูพอร์ต', uri: `${base}/` }]);
-      } else { // monthly → การ์ดสรุป (ราคาสด) + ชวนอัปเดต
+        await patchReminderState(key, { remindedRebalanceAt: todayISO() });
+      } else { // monthly → การ์ดสรุป (ราคาสด) + ชวนอัปเดต (ทุกคน · ไม่เปลี่ยน)
         const { assets } = await applyLivePrices(raw);
         const prefs = await getPrefs(key);
         const targets = prefs?.targets ?? Object.fromEntries(targetsForRisk(prefs?.risk?.level).map((t) => [t.category, t.percent]));

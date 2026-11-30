@@ -2,6 +2,7 @@
 // GET → { ok, prefs } · PATCH { risk?, targets? } → upsert (ส่งเฉพาะคีย์ที่แก้ ไม่ทับคีย์อื่น)
 import { auth } from '@/auth.ts';
 import { getPrefs, savePrefs, resolveUserKey, supabaseConfigured, type UserPrefs } from '@/lib/supabase.ts';
+import { patchReminderState, todayISO, type ReminderState } from '@/lib/reminders.ts';
 
 export const runtime = 'edge';
 
@@ -50,5 +51,12 @@ export async function PATCH(req: Request): Promise<Response> {
   }
 
   const ok = await savePrefs(u.userKey, patch);
+  if (ok) {
+    // ประทับวันที่ทำ → ใช้แจ้งเตือนครบรอบรายบุคคล (best-effort · ไม่กระทบผลลัพธ์)
+    const stamp: ReminderState = {};
+    if (patch.risk) stamp.riskAssessedAt = todayISO();
+    if (patch.targets) stamp.rebalancedAt = todayISO();
+    if (Object.keys(stamp).length) await patchReminderState(u.userKey, stamp);
+  }
   return ok ? Response.json({ ok: true }) : Response.json({ ok: false, reason: 'บันทึกไม่สำเร็จ ลองใหม่' }, { status: 502 });
 }
