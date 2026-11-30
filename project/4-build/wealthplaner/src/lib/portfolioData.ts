@@ -4,7 +4,7 @@
 import { auth } from '@/auth.ts';
 import { listHoldings, resolveUserKey } from '@/lib/supabase.ts';
 import { sampleAssets, type DisplayAsset } from '@/data/sampleAssets.ts';
-import { getUsdThb, getCryptoPrices, getStockQuotesUsd, cryptoSymbolFromName } from '@/lib/prices.ts';
+import { getUsdThb, getFxRatesToThb, getCryptoPrices, getStockQuotesUsd, cryptoSymbolFromName } from '@/lib/prices.ts';
 
 const isUsd = (a: DisplayAsset) => (a.currency ?? '').toUpperCase() === 'USD';
 const isCrypto = (a: DisplayAsset) => a.category === 'คริปโต' || a.type === 'คริปโต';
@@ -25,16 +25,22 @@ const stockSymOf = (a: DisplayAsset) => (a.symbol?.trim().toUpperCase() || ticke
 export async function applyLivePrices(assets: DisplayAsset[]): Promise<{ assets: DisplayAsset[]; usdThb: number | null }> {
   const cryptoSyms = assets.filter(isCrypto).map(cryptoSymOf).filter((s): s is string => !!s);
   const stockSyms = assets.filter(isForeignStock).map(stockSymOf).filter((s): s is string => !!s);
+  // สกุลต่างชาติที่ไม่ใช่ USD (USD ใช้ usdThb อยู่แล้ว) → ดึงเรตสดครั้งเดียว ให้มูลค่าแปลงสด (เงินสด/เงินสำรอง EUR/JPY/…)
+  const otherFx = [...new Set(assets.map((a) => (a.currency ?? '').toUpperCase()).filter((c) => c && c !== 'THB' && c !== 'USD'))];
 
-  const [usdThb, cryptoPrices, stockQuotes] = await Promise.all([
+  const [usdThb, cryptoPrices, stockQuotes, fxRates] = await Promise.all([
     getUsdThb(),
     cryptoSyms.length ? getCryptoPrices(cryptoSyms) : Promise.resolve({} as Record<string, { usd: number; thb: number }>),
     stockSyms.length ? getStockQuotesUsd(stockSyms) : Promise.resolve({} as Record<string, number>),
+    otherFx.length ? getFxRatesToThb(otherFx) : Promise.resolve({} as Record<string, number>),
   ]);
 
   const out = assets.map((a) => {
     const copy: DisplayAsset = { ...a };
-    if (isUsd(a) && usdThb) copy.valueFx = usdThb; // มูลค่าสกุล USD → แปลงด้วยเรตสด (ต้นทุนคงเรตเดิม)
+    const cur = (a.currency ?? '').toUpperCase();
+    // มูลค่าสกุลต่างชาติ → แปลงด้วยเรตสด (ต้นทุนคงเรตเดิม) · USD ใช้ usdThb · สกุลอื่นใช้ fxRates
+    if (cur === 'USD' && usdThb) copy.valueFx = usdThb;
+    else if (cur && cur !== 'THB' && fxRates[cur]) copy.valueFx = fxRates[cur];
 
     if (isCrypto(a)) {
       const sym = cryptoSymOf(a);

@@ -31,6 +31,19 @@ export async function getFxToThb(currency: string): Promise<number | null> {
   return typeof r === 'number' && r > 0 ? r : null;
 }
 
+/** เรตหลายสกุล→THB ในครั้งเดียว (base=THB แล้ว invert) · คืน map { USD: 33.9, EUR: 36.2, ... } · THB ไม่รวม */
+export async function getFxRatesToThb(currencies: string[]): Promise<Record<string, number>> {
+  const uniq = [...new Set(currencies.map((c) => (c || '').trim().toUpperCase()).filter((c) => c && c !== 'THB'))];
+  if (uniq.length === 0) return {};
+  const d = await jget(`https://api.frankfurter.dev/v1/latest?base=THB&symbols=${uniq.join(',')}`, REVALIDATE_FX) as { rates?: Record<string, number> } | null;
+  const out: Record<string, number> = {};
+  for (const c of uniq) {
+    const perThb = d?.rates?.[c]; // 1 THB = perThb <c>  →  1 <c> = 1/perThb THB
+    if (typeof perThb === 'number' && perThb > 0) out[c] = 1 / perThb;
+  }
+  return out;
+}
+
 // ── คริปโต (CoinGecko) ───────────────────────────────────────────────────────
 // map สัญลักษณ์ยอดนิยม → coingecko id (คอนเซอร์เวทีฟ: ใช้เฉพาะที่ชัวร์)
 const CRYPTO_ID: Record<string, string> = {
