@@ -14,16 +14,20 @@ export default function ImportPage() {
   const [sheetBusy, setSheetBusy] = useState(false);
   const [preview, setPreview] = useState<SheetPreview | null>(null);
   const [sheetMsg, setSheetMsg] = useState<{ kind: 'ok' | 'error'; text: string; reauth?: boolean } | null>(null);
+  const [tabs, setTabs] = useState<{ gid: string; title: string }[]>([]);
+  const [gid, setGid] = useState<string>(''); // แท็บที่เลือก (ว่าง = แท็บแรก/ตามลิงก์)
 
-  // commit=false พรีวิว (นับ+errors), true บันทึกจริง
-  async function callSheet(commit: boolean) {
+  // commit=false พรีวิว (นับ+errors), true บันทึกจริง · gidOverride ใช้ตอนสลับแท็บ (เลี่ยง setState async)
+  async function callSheet(commit: boolean, gidOverride?: string) {
+    const useGid = gidOverride ?? gid;
     setSheetBusy(true); setSheetMsg(null);
     try {
       const r = await fetch('/api/import/sheet', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: sheetUrl, commit }),
+        body: JSON.stringify({ url: sheetUrl, commit, gid: useGid || undefined }),
       });
-      const d = (await r.json()) as { ok: boolean; preview?: boolean; reason?: string; needReauth?: boolean } & Partial<SheetPreview> & { inserted?: number; updated?: number };
+      const d = (await r.json()) as { ok: boolean; preview?: boolean; reason?: string; needReauth?: boolean; tabs?: { gid: string; title: string }[]; gid?: string } & Partial<SheetPreview> & { inserted?: number; updated?: number };
+      if (d.tabs && d.tabs.length) { setTabs(d.tabs); if (d.gid) setGid(d.gid); } // จดรายชื่อแท็บ + แท็บที่ระบบใช้จริง
       if (!d.ok) { setPreview(null); setSheetMsg({ kind: 'error', text: d.reason ?? 'นำเข้าไม่สำเร็จ', reauth: d.needReauth }); }
       else if (d.preview) {
         setPreview({ count: d.count ?? 0, newCount: d.newCount ?? 0, updateCount: d.updateCount ?? 0, errorCount: d.errorCount ?? 0, errors: d.errors ?? [], sample: d.sample ?? [] });
@@ -45,9 +49,18 @@ export default function ImportPage() {
           <label htmlFor="sheet-url">วางลิงก์ชีต</label>
           <input
             id="sheet-url" className="input" placeholder="https://docs.google.com/spreadsheets/d/..."
-            value={sheetUrl} onChange={(e) => { setSheetUrl(e.target.value); setPreview(null); setSheetMsg(null); }}
+            value={sheetUrl} onChange={(e) => { setSheetUrl(e.target.value); setPreview(null); setSheetMsg(null); setTabs([]); setGid(''); }}
           />
         </div>
+        {tabs.length > 1 && (
+          <div className="field">
+            <label htmlFor="sheet-tab">แท็บในชีต</label>
+            <select id="sheet-tab" className="input" value={gid}
+              onChange={(e) => { setGid(e.target.value); setPreview(null); callSheet(false, e.target.value); }}>
+              {tabs.map((t) => <option key={t.gid} value={t.gid}>{t.title}</option>)}
+            </select>
+          </div>
+        )}
         <div className="btnrow">
           <button type="button" className="btn-ghost" disabled={sheetBusy || sheetUrl.trim() === ''} onClick={() => callSheet(false)}>
             {sheetBusy && !preview ? 'กำลังอ่าน…' : 'ตรวจสอบข้อมูล'}

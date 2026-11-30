@@ -17,16 +17,19 @@ export function parseSheetRef(input: string): { id: string; gid?: string } | nul
   return { id: idM[1], gid: gidM?.[1] };
 }
 
-/** คืนค่าตารางทั้งแท็บ (string[][]) — แท็บตาม gid ถ้าระบุ ไม่งั้นแท็บแรก */
-export async function readSheetValues(token: string, id: string, gid?: string): Promise<string[][]> {
+export type SheetTab = { gid: string; title: string };
+
+/** คืนค่าตารางของแท็บที่เลือก (ตาม gid ถ้าระบุ ไม่งั้นแท็บแรก) + รายชื่อแท็บทั้งหมด + gid ที่ใช้จริง */
+export async function readSheetValues(token: string, id: string, gid?: string): Promise<{ values: string[][]; tabs: SheetTab[]; usedGid: string }> {
   const meta = (await (await gFetch(token, `${SHEETS}/${id}?fields=sheets.properties(sheetId,title)`)).json()) as {
     sheets?: { properties: { sheetId: number; title: string } }[];
   };
   const sheets = meta.sheets ?? [];
+  const tabs: SheetTab[] = sheets.map((s) => ({ gid: String(s.properties.sheetId), title: s.properties.title }));
   const picked = (gid && sheets.find((s) => String(s.properties.sheetId) === gid)) || sheets[0];
   if (!picked) throw new Error('ไม่พบแท็บในสเปรดชีต');
   const title = picked.properties.title;
   const range = `${encodeURIComponent(`${title}!A1:Z5000`)}`;
   const data = (await (await gFetch(token, `${SHEETS}/${id}/values/${range}`)).json()) as { values?: string[][] };
-  return data.values ?? [];
+  return { values: data.values ?? [], tabs, usedGid: String(picked.properties.sheetId) };
 }

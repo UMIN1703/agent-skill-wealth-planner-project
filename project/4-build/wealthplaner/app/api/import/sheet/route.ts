@@ -13,11 +13,12 @@ export async function POST(req: Request): Promise<Response> {
   const session = await auth();
   if (!session?.user) return Response.json({ ok: false, reason: 'unauthenticated' }, { status: 401 });
 
-  let body: { url?: string; commit?: boolean };
+  let body: { url?: string; commit?: boolean; gid?: string };
   try { body = (await req.json()) as typeof body; } catch { return new Response('bad request', { status: 400 }); }
 
   const ref = parseSheetRef(body.url ?? '');
   if (!ref) return Response.json({ ok: false, reason: 'ลิงก์ Google Sheet ไม่ถูกต้อง' }, { status: 400 });
+  const gid = body.gid ?? ref.gid; // แท็บที่ผู้ใช้เลือก (ถ้ามี) ก่อน gid ในลิงก์
 
   const token = (session.provider === 'google' ? session.accessToken : undefined)
     ?? (session.lineUserId ? await getGoogleAccessToken(session.lineUserId) : null);
@@ -26,8 +27,10 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   let values: string[][];
+  let tabs: { gid: string; title: string }[] = [];
+  let usedGid = '';
   try {
-    values = await readSheetValues(token, ref.id, ref.gid);
+    ({ values, tabs, usedGid } = await readSheetValues(token, ref.id, gid));
   } catch (e) {
     const msg = String(e);
     console.error('[import/sheet] read error:', msg);
@@ -50,6 +53,7 @@ export async function POST(req: Request): Promise<Response> {
     return Response.json({
       ok: false,
       reason: `${result.errors[0]?.message ?? 'หัวตารางไม่ตรงรูปแบบ'} · หัวที่เจอ: ${firstFilled || '(ว่าง)'}`,
+      tabs, gid: usedGid, // ให้ผู้ใช้เลือกแท็บอื่นได้ (เผื่อเลือกผิดแท็บ)
       ...result,
     }, { status: 422 });
   }
@@ -68,6 +72,7 @@ export async function POST(req: Request): Promise<Response> {
     }
     return Response.json({
       ok: true, preview: true, count: result.imported.length, newCount, updateCount,
+      tabs, gid: usedGid, // รายชื่อแท็บ + แท็บที่ใช้ (ให้ผู้ใช้สลับแท็บแล้ว preview ใหม่ได้)
       errorCount: result.errors.length, errors: result.errors.slice(0, 20),
       sample: result.imported.slice(0, 6).map((d) => ({ name: d.name, type: d.type, quantity: d.quantity })),
     });
