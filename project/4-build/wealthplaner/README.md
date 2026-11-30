@@ -19,7 +19,7 @@
 | 📊 **ภาพรวมพอร์ต** | มูลค่ารวม · กำไร/ขาดทุนจริง · กราฟการเติบโต · สัดส่วนตามหมวด (allocation) · ซ่อนตัวเลขได้ |
 | 🧾 **จัดการสินทรัพย์** | เพิ่ม/แก้ไข/ลบ ทุกคลาส (หุ้นไทย·ตปท.·ETF·กองทุน·SSF/RMF·ทอง·คริปโต·ตราสารหนี้·เงินสด·PVD·ประกัน) |
 | 💵 **เงินสด/เงินสำรองหลายสกุล** | ใส่แค่จำนวนเงิน + สกุลเงิน (THB/USD/EUR/JPY/GBP/CNY/SGD) · FX ดึงราคากลางอัตโนมัติ |
-| 📈 **ราคา/เรตสด** | FX ทุกสกุล (Frankfurter/ECB) · คริปโต (CoinGecko) · หุ้นต่างประเทศ (Finnhub) |
+| 📈 **ราคา/เรตสด** | FX ทุกสกุล (Frankfurter/ECB) · คริปโต (CoinGecko) · หุ้นต่างประเทศ (Finnhub) · หุ้นไทย SET (Yahoo `.BK`) |
 | ⚖️ **ปรับสมดุล (Rebalance)** | ตั้งเป้าหมายต่อหมวด · สัดส่วนแนะนำตามแบบประเมินความเสี่ยง · คำนวณส่วนต่างที่ต้องปรับ |
 | 🛡️ **แบบประเมินความเสี่ยง** | ประเมิน 5 ระดับ → สัดส่วนเป้าหมายที่เหมาะกับคุณ |
 | 📥 **นำเข้าจาก Google Sheet** | วางลิงก์ → เลือกแท็บ → พรีวิว → นำเข้า · หาแถวหัวคอลัมน์เอง · **นำเข้าซ้ำได้ (upsert ไม่สร้างซ้ำ)** |
@@ -92,7 +92,7 @@ npm run dev                         # http://localhost:3000
 | คำสั่ง | ทำอะไร |
 |---|---|
 | `npm run dev` | รัน dev server |
-| `npm test` | unit test ตรรกะธุรกิจ (`src/lib/*.test.ts`) — 71 เคส |
+| `npm test` | unit test ตรรกะธุรกิจ (`src/lib/*.test.ts`) — 74 เคส |
 | `npm run test:e2e` | Playwright ทั้งหมด (a11y + journey) |
 | `npm run test:a11y` | สแกน WCAG 2.2 AA ด้วย axe (9 หน้า) |
 | `npm run test:journey` | ตรวจความสอดคล้องทั้งระบบ (public/gated/ลิงก์/LINE webhook) |
@@ -129,7 +129,7 @@ scripts/        เครื่องมือ (เช่น rich menu ของ
 
 ## ✅ คุณภาพ
 
-- Unit test 71 เคส (business logic ครอบ FX · P&L · allocation · import mapping · slip OCR · reminders)
+- Unit test 74 เคส (business logic ครอบ FX · P&L · allocation · import mapping · slip OCR · reminders)
 - e2e: axe WCAG 2.2 AA (9 หน้า · 0 serious) + journey consistency (7 เช็ก)
 - เอกสารควบคุมของโปรเจกต์ (PRD/SRS/CR/RVW/QAR/REL) อยู่ใน `../../` ตามกระบวนการ bootcamp
 
