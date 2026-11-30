@@ -1,40 +1,33 @@
-# แจ้งเตือน WealthPlanner ตามรอบปฏิทิน (Batch 5.5)
-#   ต้นเดือน (วันที่ 1)  → monthly  (การ์ดสรุป + ชวนอัปเดตข้อมูล)
-#   ม.ค. + ก.ค. (วันที่ 1) → rebalance (ชวนปรับสมดุลทุก 6 เดือน)
-#   ม.ค. (วันที่ 1)        → risk      (ชวนประเมินความเสี่ยงทุก 1 ปี)
+# แจ้งเตือน WealthPlanner (Batch 5.5 · CR-WPN-023 เฟส 2.2 — แจ้งเตือนครบรอบรายบุคคล)
+#   รันทุกต้นเดือน แล้วเรียกทั้ง 3 ชนิด — ฝั่งเซิร์ฟเวอร์ (reminders.ts) กรองเองว่าใครถึงรอบจริง:
+#     monthly   → การ์ดสรุป + ชวนอัปเดตข้อมูล (ทุกคน)
+#     rebalance → เฉพาะคนที่ตั้งเป้าหมายมาแล้ว ≥ 6 เดือน
+#     risk      → เฉพาะคนที่ประเมินความเสี่ยงมาแล้ว ≥ 1 ปี
 # ต้องตั้ง repo secret: CRON_SECRET (ค่าเดียวกับ Cloudflare Pages) · ไฟล์นี้ต้องอยู่บน default branch (main)
 name: WealthPlanner reminders
 
 on:
   schedule:
-    - cron: '0 1 1 * *'     # ต้นเดือน 08:00 ICT → monthly
-    - cron: '0 1 1 1,7 *'   # ม.ค./ก.ค. → rebalance
-    - cron: '0 1 1 1 *'     # ม.ค. → risk
+    - cron: '0 1 1 * *'     # ต้นเดือน 08:00 ICT → เรียกทั้ง 3 ชนิด (เซิร์ฟเวอร์กรองครบรอบรายบุคคล)
   workflow_dispatch:
     inputs:
       type:
-        description: 'monthly | rebalance | risk'
-        default: 'monthly'
+        description: 'เว้นว่าง = ทั้ง 3 ชนิด · หรือระบุ monthly | rebalance | risk เพื่อทดสอบทีละชนิด'
+        default: ''
 
 jobs:
   push:
     runs-on: ubuntu-latest
     steps:
-      - name: Determine reminder type
-        id: t
+      - name: Trigger reminders
         run: |
-          T="${{ github.event.inputs.type }}"
-          if [ -z "$T" ]; then
-            case "${{ github.event.schedule }}" in
-              "0 1 1 1 *")   T=risk ;;
-              "0 1 1 1,7 *") T=rebalance ;;
-              *)             T=monthly ;;
-            esac
-          fi
-          echo "type=$T" >> "$GITHUB_OUTPUT"
-      - name: Trigger push
-        run: |
-          code=$(curl -s -o /tmp/r.json -w '%{http_code}' \
-            "https://wealthplaner.pages.dev/api/cron/push?key=${{ secrets.CRON_SECRET }}&type=${{ steps.t.outputs.type }}")
-          echo "type=${{ steps.t.outputs.type }} · HTTP $code"; cat /tmp/r.json
-          test "$code" = "200"
+          INPUT="${{ github.event.inputs.type }}"
+          if [ -n "$INPUT" ]; then TYPES="$INPUT"; else TYPES="monthly rebalance risk"; fi
+          FAIL=0
+          for T in $TYPES; do
+            code=$(curl -s -o /tmp/r.json -w '%{http_code}' \
+              "https://wealthplaner.pages.dev/api/cron/push?key=${{ secrets.CRON_SECRET }}&type=$T")
+            echo "type=$T · HTTP $code"; cat /tmp/r.json; echo
+            [ "$code" = "200" ] || FAIL=1
+          done
+          exit $FAIL
