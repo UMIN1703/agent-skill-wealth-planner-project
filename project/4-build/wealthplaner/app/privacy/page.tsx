@@ -113,7 +113,7 @@ export default function PrivacyPage() {
         </Section>
       </section>
 
-      <p className="note" style={{ textAlign: 'center' }}>WealthPlanner · นโยบายนี้ใช้กับแอปที่ wealthplaner.pages.dev</p>
+      <p className="note" style={{ textAlign: 'center' }}>WealthPlanner · นโยบายนี้ใช้กับแอปที่ wealthplanner.com</p>
     </main>
   );
 }
