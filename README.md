@@ -1,170 +1,155 @@
 <div align="center">
 
-# 💰 WealthPlaner
+# 💰 WealthPlanner
 
-### ระบบจัดการ Personal Wealth & Asset Allocation
+**แอปจัดการพอร์ตการลงทุนและความมั่งคั่งส่วนบุคคล — ภาษาไทย**
 
-รวมสินทรัพย์จากทุกพอร์ตการลงทุนไว้ที่เดียว — ทำ asset allocation และติดตาม income/outcome ได้ด้วยตัวเอง<br/>
-เหมือนมีทีม personal wealth ส่วนตัว โดยไม่ต้องมีสินทรัพย์ถึงเกณฑ์ 2 ล้าน หรือผูกกับโบรกเดียว
+ติดตามสินทรัพย์ทุกคลาสในที่เดียว · ราคา/อัตราแลกเปลี่ยนสด · ปรับสมดุลตามความเสี่ยง · นำเข้าจาก Google Sheet · ผู้ช่วยผ่าน LINE
 
-<br/>
+[🌐 ใช้งานจริง](https://wealthplaner.pages.dev) · Next.js 14 · Cloudflare Pages · Supabase · NextAuth · LINE Messaging API
 
-![stage](https://img.shields.io/badge/stage-quality-7c3aed?style=for-the-badge)
-![gates](https://img.shields.io/badge/G1..G5-✓_passed-2ea44f?style=for-the-badge)
-![G6](https://img.shields.io/badge/G6_release-⏳_Class_B-e7c24a?style=for-the-badge)
-![tests](https://img.shields.io/badge/tests-33%2F33-2ea44f?style=for-the-badge)
-![license](https://img.shields.io/badge/license-MIT-9a6a1c?style=for-the-badge)
+📂 ซอร์สโค้ดแอปอยู่ที่ [`project/4-build/wealthplaner/`](project/4-build/wealthplaner)
 
 </div>
 
 ---
 
-## 🎯 ปัญหาที่แก้
+## ✨ ฟีเจอร์หลัก
 
-> วันนี้ต้องจดราคาต้นทุนและราคาตลาดเองใน Excel รวบรวม **เดือนละครั้ง** ปรับพอร์ตทุก **6 เดือน–1 ปี** — เสียเวลาและเสี่ยงพลาด และเข้าไม่ถึงที่ปรึกษามืออาชีพเพราะถูกล็อกไว้กับผู้มีสินทรัพย์ 2 ล้าน+ ในโบรกเดียว
+| ด้าน | รายละเอียด |
+|---|---|
+| 📊 **ภาพรวมพอร์ต** | มูลค่ารวม · กำไร/ขาดทุนจริง · กราฟการเติบโต · สัดส่วนตามหมวด (allocation) · ซ่อนตัวเลขได้ |
+| 🧾 **จัดการสินทรัพย์** | เพิ่ม/แก้ไข/ลบ ทุกคลาส (หุ้นไทย·ตปท.·ETF·กองทุน·SSF/RMF·ทอง·คริปโต·ตราสารหนี้·เงินสด·PVD·ประกัน) |
+| 💵 **เงินสด/เงินสำรองหลายสกุล** | ใส่แค่จำนวนเงิน + สกุลเงิน (THB/USD/EUR/JPY/GBP/CNY/SGD) · FX ดึงราคากลางอัตโนมัติ |
+| 📈 **ราคา/เรตสด** | FX ทุกสกุล (Frankfurter/ECB) · คริปโต (CoinGecko) · หุ้นต่างประเทศ (Finnhub) · หุ้นไทย SET (Yahoo `.BK`) |
+| ⚖️ **ปรับสมดุล (Rebalance)** | ตั้งเป้าหมายต่อหมวด · สัดส่วนแนะนำตามแบบประเมินความเสี่ยง · คำนวณส่วนต่างที่ต้องปรับ |
+| 🛡️ **แบบประเมินความเสี่ยง** | ประเมิน 5 ระดับ → สัดส่วนเป้าหมายที่เหมาะกับคุณ |
+| 📥 **นำเข้าจาก Google Sheet** | วางลิงก์ → เลือกแท็บ → พรีวิว → นำเข้า · หาแถวหัวคอลัมน์เอง · **นำเข้าซ้ำได้ (upsert ไม่สร้างซ้ำ)** |
+| 📤 **ส่งออกเป็น Google Sheet** | สร้างรายงานพอร์ตในไดรฟ์ของคุณ |
+| 💬 **ผู้ช่วยผ่าน LINE** | ส่งสลิป → OCR → บันทึกเข้าพอร์ต · พิมพ์ "สรุปพอร์ต" → การ์ด Flex · แจ้งเตือนครบรอบรายบุคคล · บอทคุยด้วย Claude (ออปชัน) |
 
-**เป้าหมาย:** ลดเวลารวบรวม+อัปเดตพอร์ตจาก ~30–60 นาที/เดือน เหลือ **< 10 นาที/เดือน**
-
----
-
-## ✨ ความสามารถ
-
-| | ฟีเจอร์ | ระดับ |
-|---|---|---|
-| 📥 | บันทึกสินทรัพย์ข้ามโบรก + ระบุ/แสดง **broker channel** | ต้องมี |
-| 📊 | พอร์ตรวม + สัดส่วน **asset allocation** | ต้องมี |
-| 🔄 | ดึงราคาตลาดอัตโนมัติ + สถานะ **online/offline** + ปุ่ม refresh | ต้องมี |
-| 💹 | คำนวณ **income/outcome** (กำไร/ขาดทุน) | ต้องมี |
-| 📗 | นำเข้าข้อมูลเดิมจาก Excel | ควรมี |
-| ⚖️ | ส่วนต่าง allocation กับเป้าหมาย (rebalance gap) | ควรมี |
-| 🧭 | **แบบประเมินความเสี่ยง** → เสนอ allocation ตัวอย่าง | ควรมี |
-
-<sub>🔒 ราคาถือว่า *stale* เมื่อเก่ากว่า 15 นาที · สินทรัพย์ ตปท. แปลงค่าเงินจาก Google source ทุก 15 นาที</sub>
+> ⚠️ ข้อมูลในแอปเป็นเชิงการศึกษา **ไม่ใช่คำแนะนำการลงทุน** ตามเกณฑ์ ก.ล.ต. — ดู [/terms](https://wealthplaner.pages.dev/terms)
 
 ---
 
-## 🧱 สร้างแล้ว (build) & 🚀 รันเอง
+## 🏗️ สถาปัตยกรรม
 
-แอป **Next.js 14 (App Router)** รันได้จริง — หน้าจอที่ทำแล้ว:
+```mermaid
+flowchart LR
+  U([ผู้ใช้]) --> Web["Next.js App<br/>(Cloudflare Pages · edge)"]
+  LINE([LINE OA]) -->|webhook| Web
+  GHA["GitHub Actions<br/>(cron รายเดือน)"] -->|/api/cron/push| Web
+  Web --> Auth["NextAuth v5<br/>Google · LINE SSO"]
+  Web --> DB[("Supabase<br/>holdings · prefs · snapshots")]
+  Web --> KV[("Cloudflare KV<br/>slip · OA link · reminders")]
+  Web --> FX["Frankfurter FX · CoinGecko · Finnhub"]
+  Web --> GS["Google Sheets/Drive API"]
+  Web -.ออปชัน.-> Claude["Anthropic Claude API"]
+```
 
-| หน้า | ฟีเจอร์ | สถานะ |
-|---|---|---|
-| `/` | พอร์ตรวม + donut asset allocation (F002) | ✅ |
-| `/add` | เพิ่มสินทรัพย์ + validation/a11y (F001) | ✅ |
-| `/import` | นำเข้า CSV (F005) | ✅ |
-| `/rebalance` | ส่วนต่าง allocation กับเป้า (F006) | ✅ |
-| `/login` · `/dashboard` | **เข้าสู่ระบบ Google + LINE** (F008) + logout ทุกหน้า | ✅ |
-| ราคาตลาดจริง (F003/F004) · แบบประเมินความเสี่ยง (F007) | — | ⏳ Class B |
+- **Runtime:** Edge ทุก route (`@cloudflare/next-on-pages`)
+- **Auth:** NextAuth v5 — Google + LINE (SSO เท่านั้น) · Google token เก็บ scope Drive/Sheets
+- **Data:** Supabase (PostgREST + service_role, server-only) · Cloudflare KV สำหรับ slip staging / OA account link / reminder state
+- **Business logic:** รวมอยู่ใน `src/lib/*` แบบ pure function + มี unit test (ไม่พึ่ง framework)
+
+---
+
+## 🧰 Tech stack
+
+`Next.js 14.2` · `React 18` · `TypeScript` · `NextAuth v5` · `Supabase` · `Cloudflare Pages/KV` · `Tesseract.js` (OCR) · `lucide-react` · `Playwright` + `@axe-core` · `node:test`
+
+---
+
+## 🚀 เริ่มพัฒนา (local)
 
 ```bash
-# แอปหลัก → http://localhost:3000
-cd project/4-build/wealthplaner
+cd project/4-build/wealthplaner      # ซอร์สโค้ดแอปอยู่ในโฟลเดอร์นี้
 npm install
-npm run dev            # ต้องมี .env.local (คัดลอกจาก .env.local.example แล้วเติม creds)
-
-# ศูนย์บัญชาการ pipeline แบบ visual → http://127.0.0.1:3300
-cd command-center && python3 serve.py
+cp .env.local.example .env.local     # แล้วเติมค่า (ดูตารางด้านล่าง)
+npm run dev                          # http://localhost:3000
 ```
 
-🔐 Login ใช้ **Auth.js (NextAuth v5)** — session เป็น JWT ไม่ผูก DB · วิธีตั้งค่า provider (Google/LINE) + ขึ้น production อยู่ใน skill [`sso-login`](.claude/skills/sso-login/SKILL.md)
+สำหรับทดสอบ LINE webhook / Google OAuth ให้เปิด public URL ด้วย `ngrok http 3000`
+(ตั้ง `AUTH_URL` = URL นั้น · อย่าตั้ง `HOSTNAME=0.0.0.0`)
 
----
+### ตัวแปรแวดล้อม
 
-## 🏗️ สถาปัตยกรรม (ไฮบริด · ADR-001)
-
-```mermaid
-flowchart TB
-    subgraph CLIENT["ฝั่งผู้ใช้"]
-      W["Web responsive<br/>mobile · tablet · desktop"]
-      L["LINE OA"]
-    end
-    AUTH{{"ยืนยันตัวตน<br/>LINE + Google"}}
-    API["Backend API<br/>+ business rules"]
-    DB[("ฐานข้อมูลเฉพาะ")]
-    GS[/"Google Sheet<br/>import / export"/]
-    JOB["งานพื้นหลัง<br/>ดึงราคา + FX ทุก 15 นาที"]
-    EXT["settrade · investing.com<br/>ราคาทอง · Google FX"]
-
-    W --> AUTH --> API
-    L --> AUTH
-    GS -. "import" .-> API
-    API --> DB
-    JOB -->|"เขียนราคา"| DB
-    JOB -->|"ขอราคา"| EXT
-    API --> W & L
-```
-
-<sub>เลือกฐานข้อมูลเฉพาะแทน Google Sheet ล้วน เพราะ Sheet ตก NFR-01 (2 วิ) และ NFR-03 (สิทธิ์เฉพาะเจ้าของ) — คง Google Sheet ไว้เป็นสะพาน import/export</sub>
-
----
-
-## 🗃️ โครงสร้างข้อมูล
-
-```mermaid
-erDiagram
-    User ||--o{ Asset : owns
-    User ||--o{ TargetAllocation : sets
-    User ||--o{ RiskAssessment : takes
-    User ||--o{ BrokerChannel : uses
-    AssetType ||--o{ Asset : classifies
-    BrokerChannel ||--o{ Asset : holds
-    PriceSource ||--o{ Asset : "priced by"
-    AssetType ||--o{ FXRate : "if foreign"
-```
-
----
-
-## 📚 เอกสาร (`project/`)
-
-| เอกสาร | Stage | เนื้อหา |
+| ตัวแปร | ใช้ทำอะไร | จำเป็น |
 |---|---|---|
-| [`PRD-WPN-001`](project/1-product/PRD-WPN-001.md) | product | Product Requirements — อะไร/ทำไม |
-| [`REQ-WPN-001`](project/1-product/REQ-WPN-001.md) | product | ข้อกำหนด + เกณฑ์การยอมรับ (AC 36 ข้อ) |
-| [`SRS-WPN-001`](project/2-analysis/SRS-WPN-001.md) | analysis | data model · ADR-001 · behaviour · traceability |
-| [`CR-WPN-001`](project/2-analysis/CR-WPN-001.md) | analysis | change request (data storage → ไฮบริด · auth) |
-| [`TST-WPN-001`](project/2-analysis/TST-WPN-001.md) | analysis | test cases 43 + traceability matrix |
-| [`DSN-WPN-001`](project/3-design/DSN-WPN-001.md) | design | design system — tokens · components ทุก state · screens |
-| [`QAR-WPN-001`](project/5-quality/QAR-WPN-001.md) | quality | รายงาน QA — PASS WITH ADVISORIES |
+| `AUTH_SECRET` | เซ็น session ของ NextAuth | ✅ |
+| `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | Google OAuth (login + Drive/Sheets) | ✅ |
+| `AUTH_LINE_ID` / `AUTH_LINE_SECRET` | LINE Login | ✅ |
+| `AUTH_URL` | base URL สำหรับ callback | ✅ (dev) |
+| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | ฐานข้อมูลพอร์ต (server-only) | ✅ |
+| `LINE_CHANNEL_SECRET` / `LINE_CHANNEL_ACCESS_TOKEN` | LINE Messaging API (สลิป/สรุป/แจ้งเตือน) | ✅ |
+| `CRON_SECRET` | ป้องกัน endpoint แจ้งเตือน (GitHub Actions เรียก) | ✅ |
+| `FINNHUB_API_KEY` | ราคาหุ้นต่างประเทศแบบสด | ⬜ ออปชัน |
+| `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` | เปิดบอทคุยอิสระใน LINE (ดีฟอลต์ `claude-opus-4-8`) | ⬜ ออปชัน |
 
-📄 ไฟล์ PDF (ฟอร์แมตส่งมอบ) อยู่ใน [`docs/`](docs/)
+> 🔐 `.env.local` ถูก gitignore ไว้ — อย่า commit · `service_role` key ใช้เฉพาะฝั่งเซิร์ฟเวอร์
 
 ---
 
-## 🚦 สถานะ Pipeline
+## 📜 สคริปต์
+
+| คำสั่ง | ทำอะไร |
+|---|---|
+| `npm run dev` | รัน dev server |
+| `npm test` | unit test ตรรกะธุรกิจ (`src/lib/*.test.ts`) — 74 เคส |
+| `npm run test:e2e` | Playwright ทั้งหมด (a11y + journey) |
+| `npm run test:a11y` | สแกน WCAG 2.2 AA ด้วย axe (9 หน้า) |
+| `npm run test:journey` | ตรวจความสอดคล้องทั้งระบบ (public/gated/ลิงก์/LINE webhook) |
+| `npm run deploy` | build + deploy ขึ้น Cloudflare Pages |
+
+---
+
+## 🗂️ โครงสร้าง
 
 ```
-intake ─► product ─► analysis ─► design ─► build ─► review ─► release
-  ✓        ✓ G1      ✓ G2       ✓ G3     ✓ G4    ✓ G5    ⏳ G6
+app/            หน้า + API routes (App Router · edge)
+  ├─ assets/ add/ rebalance/ activity/ import/ profile/ …
+  ├─ login/ privacy/ terms/
+  ├─ line/        หน้าเชื่อมบัญชี OA
+  └─ api/         holdings · prefs · slips · import/export sheet · line/webhook · cron/push …
+src/
+  ├─ lib/         ตรรกะธุรกิจ (pure + tested): portfolio · finance · asset · rebalance · risk ·
+  │               prices · import · slip · reminders · lineBot · supabase …
+  ├─ components/  UI (AssetList · RebalanceForm · RiskForm · GrowthChart · …)
+  └─ auth.ts      NextAuth config
+e2e/            Playwright (a11y.spec · journey.spec)
+scripts/        เครื่องมือ (เช่น rich menu ของ LINE)
 ```
 
-<sub>ตรวจจริงด้วย `/command-center` (verify กับไฟล์จริง · G4 รัน `npm test` + `npm run build` จริง) — หยุดอย่างซื่อสัตย์ที่ G6</sub>
+---
 
-| Gate | ผล | หมายเหตุ |
-|---|---|---|
-| **G1** · Definition of Ready | ✅ passed | PRD + REQ (AC ครบ, unhappy path ครบ) |
-| **G2** · Design handback | ✅ passed | SRS + TST (trace 2 ทาง, AC 36/36) |
-| **G3** · Design system ready | ✅ passed | DSN + tokens + components |
-| **G4** · Definition of Done | ✅ passed | 33/33 tests + `next build` ผ่าน |
-| **G5** · Code review | ✅ passed | review report — ไม่มี blocker |
-| **G6** · Ready to release | ⏳ รอ Class B | `release.target` / `approver` / `rollback` ยัง TBD — ต้องให้เจ้าของตัดสิน |
+## ☁️ Deployment
+
+- **Hosting:** Cloudflare Pages (production branch = `feature/F008-login-sso`) · deploy ด้วย `npm run deploy`
+- **Secrets:** ตั้งใน Cloudflare Pages (production) ให้ครบตามตารางข้างบน
+- **แจ้งเตือน (cron):** Cloudflare Pages ไม่มี cron → ใช้ **GitHub Actions** (`.github/workflows/wealthplanner-push.yml` บน branch `main`) เรียก `/api/cron/push` ทุกต้นเดือน แล้วเซิร์ฟเวอร์กรองว่าใครครบรอบ (ปรับพอร์ต 6 เดือน · ประเมินเสี่ยง 1 ปี) ต้องตั้ง repo secret `CRON_SECRET`
 
 ---
 
-## 🔭 สิ่งที่เลื่อน / ยังรอ (Class B)
+## ✅ คุณภาพ
 
-- ✅ **Stack เลือกแล้ว** — Next.js 14 + TypeScript · **Auth เสร็จแล้ว** — NextAuth v5 (Google + LINE)
-- 🗄️ **ฐานข้อมูลจริง** — ตอนนี้ข้อมูลพอร์ตเป็น mock ในหน่วยความจำ (การคงอยู่ข้ามเซสชันรอ DB)
-- ⚖️ ตรวจ **ToS/ลิขสิทธิ์** ข้อมูลราคา (settrade · investing.com · Google FX) → ปลดบล็อก F003/F004
-- 🤖 **AI ที่ปรึกษา** (REQ-07) · 🧭 แบบประเมินความเสี่ยง (F007) — รอตรวจกรอบ ก.ล.ต.
-- 🚀 **ปล่อยจริง (G6)** — รอ `release.target` / `approver` / `rollback` (ซ้อม 1 รอบ)
+- Unit test 74 เคส (business logic ครอบ FX · P&L · allocation · import mapping · slip OCR · reminders)
+- e2e: axe WCAG 2.2 AA (9 หน้า · 0 serious) + journey consistency (7 เช็ก)
+- เอกสารควบคุมของโปรเจกต์ (PRD/SRS/CR/RVW/QAR/REL) อยู่ใน `../../` ตามกระบวนการ bootcamp
 
 ---
 
-## 🧰 สร้างด้วย
+## 📚 เอกสารเพิ่มเติม (`docs/`)
 
-โปรเจ็คนี้เดินผ่าน pipeline ของ [**design-lazyyy-skills**](https://github.com/plugin87/design-lazyyy-skills) —
-ชุด Claude Code skills 24 ตัวที่พาโปรเจ็คจากไอเดียสู่ release ผ่าน 6 gate ที่ปฏิเสธได้จริง
+| ไฟล์ | เนื้อหา |
+|---|---|
+| [`deploy-cloudflare.md`](project/4-build/wealthplaner/docs/deploy-cloudflare.md) | ขั้นตอน deploy + ตั้ง secrets บน Cloudflare Pages |
+| [`custom-domain-setup.md`](project/4-build/wealthplaner/docs/custom-domain-setup.md) | ผูก custom domain (เมื่อจะเปิดสาธารณะ) |
+| [`google-oauth-verification.md`](project/4-build/wealthplaner/docs/google-oauth-verification.md) | submit Google OAuth verification + ทางลัดโหมดใช้คนเดียว (test user) |
+| [`F009-classb-runbook.md`](project/4-build/wealthplaner/docs/F009-classb-runbook.md) | runbook ตั้งค่า LINE / Google / KV สำหรับฟีเจอร์สลิป |
+| `supabase-*.sql` | migration ตาราง holdings / prefs / snapshots |
+
+---
 
 <div align="center">
-<sub>License: MIT · สร้างจาก template design-lazyyy-skills</sub>
+<sub>สร้างด้วย ❤️ สำหรับการบริหารความมั่งคั่งส่วนบุคคล · ข้อมูลเชิงการศึกษา ไม่ใช่คำแนะนำการลงทุน</sub>
 </div>
