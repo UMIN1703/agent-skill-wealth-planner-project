@@ -6,7 +6,7 @@
 
 ติดตามสินทรัพย์ทุกคลาสในที่เดียว · ราคา/อัตราแลกเปลี่ยนสด · ปรับสมดุลตามความเสี่ยง · นำเข้าจาก Google Sheet · ผู้ช่วยผ่าน LINE
 
-[🌐 ใช้งานจริง](https://wealthplanner.co) · Next.js 14 · Cloudflare Pages · Supabase · NextAuth · LINE Messaging API
+[🌐 ใช้งานจริง](https://wealthplaner.pages.dev) · Next.js 14 · Cloudflare Pages · Supabase · NextAuth · LINE Messaging API
 
 </div>
 
