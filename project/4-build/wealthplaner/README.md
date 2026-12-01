@@ -135,6 +135,18 @@ scripts/        เครื่องมือ (เช่น rich menu ของ
 
 ---
 
+## 📚 เอกสารเพิ่มเติม (`docs/`)
+
+| ไฟล์ | เนื้อหา |
+|---|---|
+| [`deploy-cloudflare.md`](docs/deploy-cloudflare.md) | ขั้นตอน deploy + ตั้ง secrets บน Cloudflare Pages |
+| [`custom-domain-setup.md`](docs/custom-domain-setup.md) | ผูก custom domain (เมื่อจะเปิดสาธารณะ) |
+| [`google-oauth-verification.md`](docs/google-oauth-verification.md) | submit Google OAuth verification + ทางลัดโหมดใช้คนเดียว (test user) |
+| [`F009-classb-runbook.md`](docs/F009-classb-runbook.md) | runbook ตั้งค่า LINE / Google / KV สำหรับฟีเจอร์สลิป |
+| `supabase-*.sql` | migration ตาราง holdings / prefs / snapshots |
+
+---
+
 <div align="center">
 <sub>สร้างด้วย ❤️ สำหรับการบริหารความมั่งคั่งส่วนบุคคล · ข้อมูลเชิงการศึกษา ไม่ใช่คำแนะนำการลงทุน</sub>
 </div>
