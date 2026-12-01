@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ShieldCheck, ChevronRight } from 'lucide-react';
+import { ShieldCheck, ChevronRight, Plus, ArrowDownToLine } from 'lucide-react';
 import { summarizePortfolio, taxDeductionSummary, categoryAllocation, targetsForRisk, categoryRiskRank, buildGrowthSeries, type GrowthSeries } from '@/lib/portfolio.ts';
 import AllocationTabs, { type AllocRow } from '@/components/AllocationTabs.tsx';
 import RiskStat from '@/components/RiskStat.tsx';
@@ -17,6 +17,23 @@ export const dynamic = 'force-dynamic'; // ข้อมูลเฉพาะผ�
 // หน้า Portfolio (F002) — restyle · ยอดจริงจาก Supabase (CR-WPN-006) · ยังไม่ตั้งค่า → เดโม
 export default async function PortfolioPage() {
   const { assets, isDemo, userKey, usdThb } = await loadAssets();
+
+  // ล็อกอินแล้วแต่ยังไม่มีสินทรัพย์ → หน้าว่าง + ชวนเริ่ม (ไม่โชว์เดโมที่ดูเหมือนของจริง)
+  if (userKey && !isDemo && assets.length === 0) {
+    return (
+      <main className="app">
+        <div className="topbar"><h1>พอร์ตรวมทุกโบรก</h1></div>
+        <section className="card" style={{ textAlign: 'center', padding: '34px 18px' }}>
+          <p style={{ fontSize: 15, fontWeight: 700, margin: '0 0 6px' }}>ยังไม่มีสินทรัพย์ในพอร์ต</p>
+          <p className="note-muted" style={{ margin: '0 0 18px' }}>เริ่มต้นด้วยการเพิ่มสินทรัพย์เอง หรือนำเข้าจาก Google Sheet</p>
+          <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+            <Link href="/add" className="btn-primary" style={{ width: 'auto', padding: '10px 18px', display: 'inline-flex', gap: 6 }}><Plus size={16} /> เพิ่มสินทรัพย์</Link>
+            <Link href="/import" className="btn-ghost" style={{ width: 'auto', padding: '10px 18px', display: 'inline-flex', gap: 6 }}><ArrowDownToLine size={16} /> นำเข้าจากชีต</Link>
+          </div>
+        </section>
+      </main>
+    );
+  }
 
   const s = summarizePortfolio(assets);
   const cost = s.totalTHB - s.totalIncomeTHB;

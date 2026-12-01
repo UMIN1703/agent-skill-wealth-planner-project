@@ -71,9 +71,12 @@ export async function loadAssets(): Promise<{ assets: DisplayAsset[]; isDemo: bo
   const session = await auth();
   const userKey = await resolveUserKey(session);
   const real = userKey ? await listHoldings(userKey) : null;
-  // ยังไม่มีข้อมูลจริง (ยังไม่เชื่อม / ล็อกเอาต์ / พอร์ตว่าง) → ใช้พอร์ตตัวอย่าง (ป้ายเดโม · ไม่ยิง API สด)
-  if (!real || real.length === 0) return { assets: sampleAssets, isDemo: true, userKey, usdThb: null };
-
-  const live = await applyLivePrices(real);
-  return { assets: live.assets, isDemo: false, userKey, usdThb: live.usdThb };
+  // ล็อกอินแล้ว + Supabase ตอบ (real เป็น array) → แสดงพอร์ตจริงของผู้ใช้ · ว่างก็คือว่างจริง (ไม่โชว์เดโม)
+  if (userKey && real) {
+    if (real.length === 0) return { assets: [], isDemo: false, userKey, usdThb: null };
+    const live = await applyLivePrices(real);
+    return { assets: live.assets, isDemo: false, userKey, usdThb: live.usdThb };
+  }
+  // ยังไม่ล็อกอิน (หรือยังไม่เชื่อมฐานข้อมูล) → พอร์ตตัวอย่างไว้พรีวิว (ป้ายเดโม · ไม่ยิง API สด)
+  return { assets: sampleAssets, isDemo: true, userKey, usdThb: null };
 }
