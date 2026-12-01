@@ -109,7 +109,7 @@ export default function TermsPage() {
         </Section>
       </section>
 
-      <p className="note" style={{ textAlign: 'center' }}>WealthPlanner · ใช้กับแอปที่ wealthplanner.com</p>
+      <p className="note" style={{ textAlign: 'center' }}>WealthPlanner · ใช้กับแอปที่ wealthplanner.co</p>
     </main>
   );
 }

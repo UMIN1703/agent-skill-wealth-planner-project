@@ -45,7 +45,7 @@
 
 ## 1. สิ่งที่ต้องมีก่อน (prerequisites สำหรับการ verify เต็ม)
 
-- [ ] **Custom domain ที่คุณเป็นเจ้าของ** (เช่น `wealthplanner.com`)
+- [ ] **Custom domain ที่คุณเป็นเจ้าของ** (เช่น `wealthplanner.co`)
       — ⚠️ **สำคัญ:** Google ต้องให้ยืนยันความเป็นเจ้าของโดเมน · `wealthplaner.pages.dev` (ของ Cloudflare) **ยืนยันไม่ได้** → ต้องมี custom domain ก่อน (ดู backlog เฟส 3)
 - [ ] หน้า **Home / Privacy Policy / Terms** อยู่บน domain นั้น (แอปมี `/privacy` + `/terms` แล้ว · แค่ชี้ custom domain)
 - [ ] สิทธิ์ Owner/Editor ใน Google Cloud project `wealth-planner-511207`
@@ -55,7 +55,7 @@
 
 ## 2. ยืนยันความเป็นเจ้าของโดเมน (Search Console)
 
-1. ไป **[Google Search Console](https://search.google.com/search-console)** → **Add property** → เลือก **Domain** → ใส่ `wealthplanner.com`
+1. ไป **[Google Search Console](https://search.google.com/search-console)** → **Add property** → เลือก **Domain** → ใส่ `wealthplanner.co`
 2. Google จะให้ **TXT record** → เอาไปใส่ที่ **Cloudflare DNS** (Dashboard → domain → DNS → Add record → Type `TXT`)
 3. กด **Verify** ใน Search Console (รอ DNS propagate ~ไม่กี่นาที)
 4. ใช้ **อีเมล/บัญชีเดียวกัน** กับที่เป็นเจ้าของ Google Cloud project
@@ -72,10 +72,10 @@
    - User support email: อีเมลคุณ
    - App logo: อัปโหลดโลโก้ (ถ้ามี)
 3. **App domain:**
-   - Application home page: `https://wealthplanner.com`
-   - Privacy policy link: `https://wealthplanner.com/privacy`
-   - Terms of service link: `https://wealthplanner.com/terms`
-4. **Authorized domains:** เพิ่ม `wealthplanner.com` (ต้องตรงกับที่ verify ใน Search Console)
+   - Application home page: `https://wealthplanner.co`
+   - Privacy policy link: `https://wealthplanner.co/privacy`
+   - Terms of service link: `https://wealthplanner.co/terms`
+4. **Authorized domains:** เพิ่ม `wealthplanner.co` (ต้องตรงกับที่ verify ใน Search Console)
 5. **Developer contact information:** อีเมลคุณ
 6. บันทึก
 
