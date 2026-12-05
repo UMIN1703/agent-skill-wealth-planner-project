@@ -37,7 +37,7 @@ flowchart LR
   U([ผู้ใช้]) --> Web["Next.js App<br/>(Cloudflare Pages · edge)"]
   LINE([LINE OA]) -->|webhook| Web
   GHA["GitHub Actions<br/>(cron รายเดือน)"] -->|/api/cron/push| Web
-  Web --> Auth["NextAuth v5<br/>Google · LINE SSO"]
+  Web --> Auth["NextAuth v5<br/>Google SSO"]
   Web --> DB[("Supabase<br/>holdings · prefs · snapshots")]
   Web --> KV[("Cloudflare KV<br/>slip · OA link · reminders")]
   Web --> FX["Frankfurter FX · CoinGecko · Finnhub"]
@@ -46,7 +46,7 @@ flowchart LR
 ```
 
 - **Runtime:** Edge ทุก route (`@cloudflare/next-on-pages`)
-- **Auth:** NextAuth v5 — Google + LINE (SSO เท่านั้น) · Google token เก็บ scope Drive/Sheets
+- **Auth:** NextAuth v5 — **Google SSO อย่างเดียว** (LINE ใช้เฉพาะ OA/messaging ไม่ใช่ login) · Google token เก็บ scope Drive/Sheets
 - **Data:** Supabase (PostgREST + service_role, server-only) · Cloudflare KV สำหรับ slip staging / OA account link / reminder state
 - **Business logic:** รวมอยู่ใน `src/lib/*` แบบ pure function + มี unit test (ไม่พึ่ง framework)
 
@@ -75,7 +75,6 @@ npm run dev                         # http://localhost:3000
 |---|---|---|
 | `AUTH_SECRET` | เซ็น session ของ NextAuth | ✅ |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | Google OAuth (login + Drive/Sheets) | ✅ |
-| `AUTH_LINE_ID` / `AUTH_LINE_SECRET` | LINE Login | ✅ |
 | `AUTH_URL` | base URL สำหรับ callback | ✅ (dev) |
 | `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | ฐานข้อมูลพอร์ต (server-only) | ✅ |
 | `LINE_CHANNEL_SECRET` / `LINE_CHANNEL_ACCESS_TOKEN` | LINE Messaging API (สลิป/สรุป/แจ้งเตือน) | ✅ |
