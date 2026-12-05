@@ -133,7 +133,8 @@ scripts/        เครื่องมือ (เช่น rich menu ของ
 
 - Unit test 74 เคส (business logic ครอบ FX · P&L · allocation · import mapping · slip OCR · reminders)
 - e2e: axe WCAG 2.2 AA (9 หน้า · 0 serious) + journey consistency (7 เช็ก)
-- เอกสารควบคุมของโปรเจกต์ (PRD/SRS/CR/RVW/QAR/REL) อยู่ใน `../../` ตามกระบวนการ bootcamp
+- **Release gate ผ่านครบ G1→G6** (QA PASS · code review APPROVE · rollback ซ้อมจริงแล้ว → G6 GO) — ไม่มี blocker ค้าง
+- เอกสารควบคุมของโปรเจกต์ (PRD/SRS/CR/RVW/QAR/REL) อยู่ใน `project/` ตามกระบวนการ bootcamp
 
 ---
 
@@ -144,6 +145,7 @@ scripts/        เครื่องมือ (เช่น rich menu ของ
 | [`deploy-cloudflare.md`](project/4-build/wealthplaner/docs/deploy-cloudflare.md) | ขั้นตอน deploy + ตั้ง secrets บน Cloudflare Pages |
 | [`custom-domain-setup.md`](project/4-build/wealthplaner/docs/custom-domain-setup.md) | ผูก custom domain (เมื่อจะเปิดสาธารณะ) |
 | [`google-oauth-verification.md`](project/4-build/wealthplaner/docs/google-oauth-verification.md) | submit Google OAuth verification + ทางลัดโหมดใช้คนเดียว (test user) |
+| [`rollback-rehearsal.md`](project/4-build/wealthplaner/docs/rollback-rehearsal.md) | ซ้อม rollback (Cloudflare Pages) ปลด G6 → GO · ใช้คู่กับ `project/6-release/rollback.sh` |
 | [`F009-classb-runbook.md`](project/4-build/wealthplaner/docs/F009-classb-runbook.md) | runbook ตั้งค่า LINE / Google / KV สำหรับฟีเจอร์สลิป |
 | `supabase-*.sql` | migration ตาราง holdings / prefs / snapshots |
 
