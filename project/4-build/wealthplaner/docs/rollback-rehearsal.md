@@ -7,7 +7,10 @@
 - **Web:** Cloudflare Pages — rollback = **สลับ production ไป deployment ก่อนหน้า** (ทำใน dashboard ทันที · ย้อนกลับได้)
 - **DB (Supabase):** migration ทุกตัว **additive** (เพิ่ม column/ตาราง · ของเดิมไม่ลบ) → **ถอย "โค้ด" ไม่ต้องถอย schema** (โค้ดเก่าไม่สนใจ column ใหม่ · backward-compatible) → **ไม่ต้องรัน down-migration · ห้าม `supabase db reset` (จะล้างข้อมูล!)**
 
-> ⚠️ ไฟล์ `project/6-release/rollback.sh` เขียนไว้สำหรับ **Vercel + supabase db reset** = ผิดแพลตฟอร์ม/อันตราย · **ไม่ต้องใช้** · ใช้ขั้นตอน dashboard ด้านล่างแทน (หรือให้ผมเขียน `rollback.sh` ใหม่ให้ตรง Cloudflare ก็ได้)
+> ✅ `project/6-release/rollback.sh` **เขียนใหม่ให้ตรง Cloudflare แล้ว** — ซ้อมแบบ 1 คำสั่งได้:
+> `./rollback.sh --rehearse` (build+deploy ขึ้น preview + health check · ไม่แตะ prod · บันทึกหลักฐานลง `rollback-rehearsal.log`) ·
+> `./rollback.sh --to <git-ref>` (ถอย prod · ต้องซ้อมก่อน) · `--dry-run` (ดูขั้นตอน) ·
+> หรือถอยแบบ instant ผ่าน **dashboard** ตามขั้นตอนด้านล่างก็ได้ (เร็วสุด)
 
 ---
 
