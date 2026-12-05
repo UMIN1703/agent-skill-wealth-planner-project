@@ -5,7 +5,6 @@
 // เพื่อให้ server เขียนไฟล์/แถวลง Google Drive ของผู้ใช้ได้ (ตอนยืนยันสลิป)
 import NextAuth from 'next-auth';
 import Google from 'next-auth/providers/google';
-import Line from 'next-auth/providers/line';
 
 // ต้องให้ Google re-consent scope ใหม่ (เจ้าของเพิ่ม scope ใน consent screen แล้ว ผู้ใช้กด allow)
 const GOOGLE_SCOPES = [
@@ -38,7 +37,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         },
       },
     }),
-    Line, // อ่าน AUTH_LINE_ID (Channel ID) / AUTH_LINE_SECRET (Channel secret)
+    // LINE login (เว็บ) ถูกตัดออก (CR-WPN-025) — ตัวตนเว็บเหลือ google:email เดียว กันพอร์ตซ้ำซ้อน
+    // LINE ยังใช้ผ่าน OA/Messaging ได้ครบ (สลิป/สรุปพอร์ต/แจ้งเตือน · ใช้ LINE_CHANNEL_* คนละตัวกับ login)
   ],
   pages: {
     signIn: '/login', // ใช้หน้า login ของเราเอง (ไม่ใช้หน้า default ของ NextAuth)
